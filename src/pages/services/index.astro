@@ -1,0 +1,21 @@
+---
+import Site from "../../layouts/Site.astro";
+import PageHero from "../../components/page/PageHero.astro";
+import MethodSteps from "../../components/page/MethodSteps.astro";
+import Cta from "../../components/page/Cta.astro";
+import { allServices } from "../../lib/content";
+import "../../styles/pages.css";
+const services = await allServices();
+---
+<Site title="Services | Branding, Social, Video, Ads & Web | Mood" description="Branding, social media, video production, paid media and websites from Mood, a marketing agency in Msida, Malta." current="services" class="pg">
+  <PageHero title="What we do" lead="Five services that work on their own or together, depending on where your brand needs to go next." />
+  <section class="sec wrap tight" aria-label="Services">
+    <div class="grid">
+      <ul class="sc svc svc-all" data-stagger>
+        {services.map((s) => <li data-stagger-item><a href={`/services/${s.id}/`}><span class="n">{s.data.name}</span><p>{s.data.summary}</p></a></li>)}
+      </ul>
+    </div>
+  </section>
+  <MethodSteps />
+  <Cta />
+</Site>

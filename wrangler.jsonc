@@ -1,0 +1,13 @@
+// Cloudflare Workers, static assets only (no server code yet).
+// Build: `npm run build` (writes ./dist). Deploy: `npx wrangler deploy`.
+// public/_redirects (old WordPress URLs) and public/_headers are read from ./dist by Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mood-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

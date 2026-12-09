@@ -21,3 +21,8 @@ button { font: inherit; color: inherit; }
 .m-in { display: inline-block; will-change: transform; }
 /* hold animated content hidden until the intro has reset it (removed by the engine, or after 3s) */
 .motion-pending .mood-layer { opacity: 0; }
+
+/* fonts can't tween, so on a mood switch the type re-sets softly instead of snapping (see motion/site.ts) */
+.retype { animation: retype 0.7s var(--ease-morph); }
+@keyframes retype { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .retype { animation: none; } }

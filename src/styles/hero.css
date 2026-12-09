@@ -13,19 +13,6 @@
   isolation: isolate;
 }
 .stage { position: absolute; inset: 0 auto 0 50%; width: calc(var(--u) * 1440); translate: -50% 0; }
-/* floating mood slider: fixed to the viewport, same coordinates as the header */
-.float-ui { position: fixed; inset: 0 0 auto 0; height: 0; z-index: 1000; container-type: inline-size; pointer-events: none; }
-.float-stage { --u: calc(min(100cqw, 1920px) / 1440); position: absolute; top: 0; left: 50%; width: calc(var(--u) * 1440); height: 0; translate: -50% 0; }
-.float-ui .hero-slider { pointer-events: auto; isolation: isolate; }
-/* once the header has scrolled away, the slider gets a soft backing so it reads over any section */
-.float-ui .hero-slider::before {
-  content: ""; position: absolute; inset: -12px -26px -6px; z-index: -1; border-radius: 22px;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
-  opacity: 0; transform: scale(0.92); transition: opacity 0.4s, transform 0.5s var(--ease-morph);
-}
-.float-ui.is-floating .hero-slider::before { opacity: 1; transform: none; }
 .p { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); margin: 0; }
 
 /* layers: only the current mood shows; the engine takes over after hydration */
@@ -34,21 +21,8 @@
 :root[data-mood="electric"] .layer-electric:not([inert]),
 :root[data-mood="core"] .layer-core:not([inert]),
 :root[data-mood="calm"] .layer-calm:not([inert]) { visibility: visible; }
-/* soft-edged circular reveal, grown from the slider thumb by the engine */
-.mood-layer.is-wiping {
-  --wipe-r: 0vmax; --wipe-x: 50%; --wipe-y: 42%;
-  -webkit-mask-image: radial-gradient(circle at var(--wipe-x) var(--wipe-y), #000 calc(var(--wipe-r) - 18vmax), transparent var(--wipe-r));
-  mask-image: radial-gradient(circle at var(--wipe-x) var(--wipe-y), #000 calc(var(--wipe-r) - 18vmax), transparent var(--wipe-r));
-}
 .defs { position: absolute; }
 
-/* shared header pieces */
-.hero-nav { display: block; width: calc(var(--u) * 1000); height: calc(var(--u) * 45); }
-.hero-logo { position: absolute; left: 0; top: 0; width: calc(var(--u) * 112); color: inherit; }
-.hero-logo svg { width: 100%; height: auto; }
-.nav-link { position: absolute; left: calc(var(--nx) * var(--u)); text-decoration: none; white-space: nowrap; transition: color 0.25s; }
-.menu-btn { display: none; }
-.hero-slider { left: calc(1093 * var(--u)); top: calc(77 * var(--u)); }
 
 /* art groups: children use Figma coordinates inside the group, scaled by --s */
 .art { --a: calc(var(--u) * var(--s, 1)); width: calc(var(--w) * var(--a)); height: calc(var(--h) * var(--a)); }
@@ -56,9 +30,6 @@
 
 /* ---------- Electric ---------- */
 .layer-electric { background: var(--blue); color: var(--cream); }
-.layer-electric .nav-link { top: calc(var(--u) * 1); font: 700 calc(var(--u) * 16) / 1 var(--font-condensed); letter-spacing: 0.05em; text-transform: uppercase; }
-.layer-electric .nav-link:hover, .layer-electric .nav-link:focus-visible { color: var(--lime); }
-.layer-electric .hero-logo { color: var(--cream); }
 .e-hand { position: absolute; top: 0; height: calc(483 * var(--a)); }
 .e-hand--blue { left: 0; width: calc(732 * var(--a)); }
 .e-hand--lime { left: calc(744 * var(--a)); width: calc(696 * var(--a)); }
@@ -86,8 +57,6 @@
 
 /* ---------- Core ---------- */
 .layer-core { background: var(--cream); color: #000; }
-.layer-core .nav-link { top: calc(var(--u) * 31); font: 700 calc(var(--u) * 12) / 1 var(--font-sans); letter-spacing: 0.05em; }
-.layer-core .nav-link:hover, .layer-core .nav-link:focus-visible { color: var(--coral); }
 .c-title { width: calc(var(--u) * 667); text-align: center; font: 500 calc(var(--u) * 80) / calc(var(--u) * 74) var(--font-sans); letter-spacing: -0.02em; z-index: 2; }
 .c-hand { overflow: visible; fill: #000; }
 .c-cross line { stroke: var(--coral); stroke-width: 4; }
@@ -107,8 +76,6 @@
 /* ---------- Calm ---------- */
 .layer-calm { background: #f0eade; color: #000; }
 .k-mesh { position: absolute; inset: 0; width: 100%; height: 100%; }
-.layer-calm .nav-link { top: calc(var(--u) * 31); font: 400 calc(var(--u) * 12) / 1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; }
-.layer-calm .nav-link:hover, .layer-calm .nav-link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .k-title { width: calc(var(--u) * 667); text-align: center; font: 300 calc(var(--u) * 60) / calc(var(--u) * 74) var(--font-sans); letter-spacing: -0.01em; }
 .k-title em { font: italic 400 calc(var(--u) * 80) / calc(var(--u) * 74) var(--font-serif); letter-spacing: -0.02em; }
 .k-tagline { width: calc(var(--u) * 514); text-align: center; font: 300 calc(var(--u) * 12) / 1.4 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; }
@@ -125,15 +92,6 @@
   .stage { width: calc(var(--u) * 390); }
   .p { left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); }
   .art { --s: var(--ms); }
-  .hero-nav { width: calc(var(--u) * 350); }
-  .hero-logo { width: calc(var(--u) * 90); }
-  .nav-link { display: none; }
-  .menu-btn {
-    display: block; position: absolute; right: 0; top: 0; background: none; border: 0; padding: 8px 0 8px 12px; cursor: pointer;
-    font: 500 14px/1 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase;
-  }
-  .hero-slider { left: calc(77 * var(--u)); top: calc(76 * var(--u)); }
-  .float-stage { --u: calc(100cqw / 390); width: calc(var(--u) * 390); }
   .e-title { font-size: calc(var(--u) * 92); line-height: calc(var(--u) * 74); }
   .e-tagline { width: calc(var(--u) * 230); font-size: 15px; }
   .e-btn, .e-link { font-size: 12px; gap: 10px; }

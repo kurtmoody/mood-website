@@ -1,0 +1,21 @@
+---
+import TextPage from "../components/page/TextPage.astro";
+import { site, emailHref } from "../data/site";
+const a = site.postalAddress;
+---
+<TextPage draft title="Privacy policy" metaTitle="Privacy Policy | Mood" description="How Mood handles the personal data you share through this website." lead="How Mood handles the personal data you share through this website." crumb="Privacy">
+  <h2>Who we are</h2>
+  <p>Mood, {a.streetAddress}, {a.addressLocality}, {a.postalCode}, {a.countryName}. Contact: <a href={emailHref}>{site.email}</a>.</p>
+  <h2>What we collect</h2>
+  <p class="tbc">Policy text to be supplied and checked before launch.</p>
+  <h2>Why we use it</h2>
+  <p class="tbc">Policy text to be supplied and checked before launch.</p>
+  <h2>Who processes it for us</h2>
+  <p class="tbc">The services that handle enquiries and analytics are listed here once chosen.</p>
+  <h2>How long we keep it</h2>
+  <p class="tbc">Policy text to be supplied and checked before launch.</p>
+  <h2>Your rights</h2>
+  <p class="tbc">Policy text to be supplied and checked before launch.</p>
+  <h2>Cookies</h2>
+  <p>See the <a href="/cookies/">cookie policy</a>.</p>
+</TextPage>

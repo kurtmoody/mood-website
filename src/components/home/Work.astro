@@ -1,19 +1,24 @@
 ---
+import { Picture } from "astro:assets";
 import { WORK } from "../../data/home";
+import { publishedWork } from "../../lib/content";
 import Icon from "./Icons.astro";
+const projects = await publishedWork();
 ---
 <section class="sec work" aria-labelledby="work-title">
   <h2 id="work-title" class="visually-hidden">{WORK.title}</h2>
   <ul class="wrap work-grid" role="list">
-    {WORK.projects.map((p) => (
-      <li class={`work-card work-card--${p.size}`}>
-        <a href={p.href} class="work-link">
+    {projects.map((p, i) => (
+      <li class={`work-card work-card--${WORK.sizes[i % WORK.sizes.length]}`}>
+        <a href={`/work/${p.id}/`} class="work-link">
           <figure class="work-media round-94" data-reveal="clip">
-            <img src={WORK.image.src} alt={WORK.image.alt} width={WORK.image.w} height={WORK.image.h} loading="lazy" decoding="async" data-parallax-img />
+            {p.data.cover
+              ? <Picture src={p.data.cover.src} alt={p.data.cover.alt} formats={["avif", "webp"]} widths={[480, 800, 1200, 1600]} sizes="(max-width: 719px) 90vw, 82vw" loading="lazy" decoding="async" data-parallax-img />
+              : <span class="work-none" aria-hidden="true"></span>}
           </figure>
           <span class="work-cap">
-            <span class="work-title">{p.title}</span>
-            <span class="work-client">{p.client}</span>
+            <span class="work-title">{p.data.client}</span>
+            <span class="work-client">{p.data.services.slice(0, 3).join(" · ")}</span>
             <span class="icon-box icon-box--sm" aria-hidden="true"><Icon name="arrow-ne" /></span>
           </span>
         </a>

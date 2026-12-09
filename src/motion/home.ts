@@ -1,55 +1,19 @@
 /**
- * Motion for the homepage sections below the hero: smooth scroll (Lenis), scroll reveals (GSAP ScrollTrigger),
- * the ticker, the method rows, the service pop-ups and the floating mood slider.
- * Everything is visible without JavaScript; hidden start states are only set here.
+ * Homepage-only motion: the ticker, the method rows, the service pop-ups and the featured image drift.
+ * Shared motion (engine, slider, smooth scroll, reveals, menu) lives in ./site.ts.
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { reducedMotion } from "./engine";
-import { splitMask } from "./split";
+import { getLenis } from "./site";
 
 gsap.registerPlugin(ScrollTrigger);
-
-let lenis: Lenis | null = null;
 const EASE = "power3.out";
 
-function smoothScroll() {
+function featured() {
   if (reducedMotion()) return;
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, anchors: true });
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis?.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-
-function reveals() {
-  if (reducedMotion()) return;
-  document.querySelectorAll<HTMLElement>('[data-reveal="words"]').forEach((el) => {
-    const words = splitMask(el, "words");
-    gsap.set(words, { yPercent: 110 });
-    gsap.to(words, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-  });
-  document.querySelectorAll<HTMLElement>('[data-reveal="fade"]').forEach((el) => {
-    gsap.from(el, { autoAlpha: 0, y: 28, duration: 1, ease: EASE, scrollTrigger: { trigger: el, start: "top 90%", once: true } });
-  });
-  // images open from a soft inset while the picture settles from a slight zoom
-  document.querySelectorAll<HTMLElement>('[data-reveal="clip"]').forEach((el) => {
-    const img = el.querySelector("img");
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", once: true } });
-    tl.fromTo(el, { clipPath: "inset(12% 8% 12% 8% round 120px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1.4, ease: "expo.out", clearProps: "clipPath" });
-    if (img) tl.fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.6, ease: "expo.out" }, 0);
-  });
-  // slow drift on images while they cross the screen
-  document.querySelectorAll<HTMLElement>("[data-parallax-img]").forEach((img) => {
-    gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
-  });
-  const featured = document.querySelector<HTMLElement>("[data-featured-img]");
-  if (featured) gsap.fromTo(featured, { yPercent: -10 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: featured.closest("section"), start: "top bottom", end: "bottom top", scrub: true } });
-  // cards and logos come in as a staggered wave
-  document.querySelectorAll<HTMLElement>("[data-stagger]").forEach((list) => {
-    const items = list.querySelectorAll("[data-stagger-item]");
-    gsap.from(items, { autoAlpha: 0, y: 60, duration: 1.1, ease: "expo.out", stagger: { each: 0.08, grid: "auto", from: "start" }, scrollTrigger: { trigger: list, start: "top 85%", once: true } });
-  });
+  const img = document.querySelector<HTMLElement>("[data-featured-img]");
+  if (img) gsap.fromTo(img, { yPercent: -10 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: img.closest("section"), start: "top bottom", end: "bottom top", scrub: true } });
 }
 
 function ticker() {
@@ -108,7 +72,7 @@ function serviceDialogs() {
     };
     btn.addEventListener("click", () => {
       dialog.showModal();
-      lenis?.stop();
+      getLenis()?.stop();
       if (reducedMotion()) return;
       // grow the panel out of the card's arrow button
       const b = btn.getBoundingClientRect();
@@ -118,46 +82,16 @@ function serviceDialogs() {
         { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: 0.8, ease: "expo.out" });
       gsap.from(panel.querySelectorAll(".svc-panel-title, .svc-lead, .svc-details > div, .svc-more"), { autoAlpha: 0, y: 16, duration: 0.6, ease: EASE, stagger: 0.05, delay: 0.2 });
     });
-    dialog.addEventListener("close", () => { lenis?.start(); gsap.set(panel, { clearProps: "all" }); btn.focus(); });
+    dialog.addEventListener("close", () => { getLenis()?.start(); gsap.set(panel, { clearProps: "all" }); btn.focus(); });
     dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
     dialog.querySelector("[data-svc-close]")?.addEventListener("click", close);
     dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });
   });
 }
 
-function floatingSlider() {
-  const ui = document.querySelector<HTMLElement>("[data-float-ui]");
-  const hero = document.querySelector<HTMLElement>("[data-hero]");
-  if (!ui || !hero) return;
-  ScrollTrigger.create({ trigger: hero, start: "top+=60 top", end: "max", toggleClass: { targets: ui, className: "is-floating" } });
-}
-
-/** Fonts change with the mood but can't be tweened: re-set the visible type with a soft blur-in instead of a snap. */
-function retypeOnMoodChange() {
-  if (reducedMotion()) return;
-  const sel = ".h-display, .ticker-run, .svc-title, .method-name, .method-text, .work-title, .footer-h, .footer-col ul, .footer-col address, .clients-title";
-  window.addEventListener("mood_change", () => {
-    const vh = window.innerHeight;
-    document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      el.classList.remove("retype");
-      void el.offsetWidth;
-      el.classList.add("retype");
-    });
-    // heights may change with the new type: re-measure scroll triggers
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-  });
-}
-
 export function initHome() {
-  retypeOnMoodChange();
-  smoothScroll();
-  reveals();
+  featured();
   ticker();
   method();
   serviceDialogs();
-  floatingSlider();
-  // fonts and lazy images change heights: measure again once everything has loaded
-  window.addEventListener("load", () => ScrollTrigger.refresh());
 }

@@ -1,0 +1,12 @@
+---
+import { METHOD } from "../../data/home";
+import SectionHead from "./SectionHead.astro";
+---
+<section class="sec wrap tight" aria-labelledby="h-method">
+  <div class="grid">
+    <SectionHead id="h-method" title="Our method" intro="Every project runs through the same four stages, whether it is a new identity or a month of paid campaigns, so you always know what happens next and what it is meant to achieve." />
+    <ol class="sc steps four" data-stagger>
+      {METHOD.steps.map((s, i) => <li data-stagger-item><span class="num label">{String(i + 1).padStart(2, "0")}</span><div><h3>{s.name}</h3><p>{s.text}</p></div></li>)}
+    </ol>
+  </div>
+</section>

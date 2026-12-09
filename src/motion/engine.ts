@@ -1,11 +1,17 @@
 /**
- * Mood engine: framework-free. Works from an Astro <script> or a Next.js client component.
+ * Mood engine: one engine for every page.
  *
- * - Each mood registers a Scene (its layer element + intro/exit/idle choreography).
- * - go(mood) morphs to a mood: outgoing exit, soft-edged circular wipe, incoming intro.
- * - scrub(p) / release(p) let a slider drive the same morph live (p is 0..2 along the slider).
- * - The chosen mood is set on <html data-mood>, saved to localStorage ("mood") and announced
- *   with a "mood_change" CustomEvent on window.
+ * A mood switch changes colour and type on one shared layout (Kurt, 2026-12-09). The engine morphs
+ * the WHOLE page with a View Transition: the new mood grows out of the slider thumb as a soft-edged
+ * circle over a snapshot of the old one. While the slider is dragged the circle follows the thumb
+ * live (the transition is paused and scrubbed); on release it finishes, or rolls back.
+ *
+ * - Pages with art (the homepage hero) register a Scene per mood: its layer is shown and its intro
+ *   plays inside the incoming mood, live.
+ * - Browsers without View Transitions, and reduced-motion users, get an instant switch; colour
+ *   tokens still glide (moods.css) unless motion is reduced.
+ * - The mood is set on <html data-mood>, saved to localStorage ("mood") and announced with a
+ *   "mood_change" CustomEvent on window once a switch is final.
  */
 import { gsap } from "gsap";
 
@@ -19,10 +25,10 @@ export interface Scene {
   el: HTMLElement;
   /** put every animated element in its pre-intro state */
   reset(): void;
-  /** entrance choreography, returned paused-able */
+  /** entrance choreography */
   intro(): gsap.core.Timeline;
-  /** exit choreography; must be scrubbable (no callbacks that can't be reversed) */
-  exit(): gsap.core.Timeline;
+  /** optional exit choreography (unused since the page-wide morph; kept for scenes that have one) */
+  exit?(): gsap.core.Timeline;
   /** start idle loops (bobbing, line boil, WebGL) */
   start(): void;
   /** stop idle loops */
@@ -37,13 +43,13 @@ const scenes = new Map<Mood, Scene>();
 const listeners = new Set<Listener>();
 let cur: Scene | null = null;
 let curMood: Mood = DEFAULT_MOOD;
-let tl: gsap.core.Timeline | null = null;
-let z = 1;
-let scrubState: { target: Mood; inc: Scene; ex: gsap.core.Timeline; f: number } | null = null;
-let origin = { x: "50%", y: "42%" };
+let introTl: gsap.core.Timeline | null = null;
+
+const DURATION = 1300;
 
 const reduceMQ = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 export const reducedMotion = () => !!reduceMQ?.matches || document.documentElement.dataset.motion === "reduce";
+const canMorph = () => typeof document !== "undefined" && "startViewTransition" in document && !reducedMotion();
 
 export function isMood(v: unknown): v is Mood {
   return typeof v === "string" && (MOODS as readonly string[]).includes(v);
@@ -69,17 +75,64 @@ export function register(mood: Mood, scene: Scene) {
   return () => scenes.delete(mood);
 }
 
-/** Set where the wipe grows from, in viewport px (e.g. the slider thumb) or percentages. */
-export function setOrigin(x: number | string, y: number | string) {
-  origin = { x: typeof x === "number" ? `${x}px` : x, y: typeof y === "number" ? `${y}px` : y };
+/** Where the morph grows from, in viewport px (the slider thumb). */
+export function setOrigin(x: number, y: number) {
+  const s = document.documentElement.style;
+  s.setProperty("--vt-x", `${Math.round(x)}px`);
+  s.setProperty("--vt-y", `${Math.round(y)}px`);
 }
 
-const wipe = (f: number) => ({ "--wipe-r": `${(f * 110).toFixed(2)}vmax`, "--wipe-x": origin.x, "--wipe-y": origin.y });
+/* ---------- applying a mood (DOM only) ---------- */
 
-function commit(mood: Mood) {
+function showScene(mood: Mood, { intro = true } = {}) {
+  const s = scenes.get(mood);
+  if (!s) return;
+  scenes.forEach((o, m) => {
+    if (m === mood) return;
+    o.stop();
+    o.el.classList.remove("is-on");
+    o.el.setAttribute("inert", "");
+  });
+  introTl?.progress(1).kill();
+  s.stop();
+  s.reset();
+  s.el.classList.add("is-on");
+  s.el.removeAttribute("inert");
+  s.start();
+  cur = s;
+  if (!intro || reducedMotion()) s.intro().progress(1);
+  else introTl = gsap.timeline().add(s.intro(), 0.12);
+}
+
+/** Keep the reader's place: what sits at the reading line stays there after the restyle. */
+function anchorScroll() {
+  if (scrollY < 1) return () => {};
+  const line = innerHeight * 0.3;
+  let anchor: Element | null = null;
+  let off = 0;
+  for (const el of document.querySelectorAll("main section, main > div, footer")) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= line && r.bottom > line) {
+      anchor = el;
+      off = r.top;
+    }
+  }
+  return () => {
+    if (!anchor) return;
+    const d = anchor.getBoundingClientRect().top - off;
+    if (Math.abs(d) > 0.5) window.scrollBy({ top: d, behavior: "instant" as ScrollBehavior });
+  };
+}
+
+function apply(mood: Mood, opts?: { intro?: boolean }) {
+  const restore = anchorScroll();
+  document.documentElement.dataset.mood = mood;
   curMood = mood;
-  const html = document.documentElement;
-  html.dataset.mood = mood;
+  showScene(mood, opts);
+  restore();
+}
+
+function announce(mood: Mood) {
   try {
     localStorage.setItem(STORAGE_KEY, mood);
   } catch {}
@@ -87,152 +140,144 @@ function commit(mood: Mood) {
   listeners.forEach((fn) => fn(mood));
 }
 
-function prep(s: Scene) {
-  s.stop();
-  s.reset();
-  s.el.classList.add("is-on");
-  s.el.removeAttribute("inert");
-  s.el.style.zIndex = String(++z);
-  s.start();
+/* ---------- the morph (View Transition, scrubbable) ---------- */
+
+interface Morph {
+  from: Mood;
+  to: Mood;
+  vt: ViewTransition;
+  anims: Animation[];
+  hold: Animation | null;
+  f: number;
+  ready: boolean;
+  settling: boolean;
+  onReady: (() => void) | null;
+}
+let morph: Morph | null = null;
+
+function begin(to: Mood): Morph {
+  const html = document.documentElement;
+  html.classList.add("vt-active");
+  const m: Morph = { from: curMood, to, vt: null as unknown as ViewTransition, anims: [], hold: null, f: 0, ready: false, settling: false, onReady: null };
+  m.vt = document.startViewTransition(() => apply(to));
+  m.vt.ready
+    .then(() => {
+      const opt = (pseudoElement: string): KeyframeAnimationOptions => ({ duration: DURATION, easing: "linear", fill: "both", pseudoElement });
+      m.anims = [
+        html.animate({ "--vt-r": ["0vmax", "150vmax"] } as PropertyIndexedKeyframes, opt("::view-transition-new(root)")),
+        html.animate({ transform: ["scale(1.06)", "scale(1)"] }, opt("::view-transition-new(root)")),
+        html.animate({ transform: ["scale(1)", "scale(1.04)"], filter: ["blur(0px)", "blur(3px)"] }, opt("::view-transition-old(root)")),
+      ];
+      // keeps the transition open until we end it, so a drag can pause, scrub and roll back
+      m.hold = html.animate({ opacity: [1, 1] }, { duration: 1e9, pseudoElement: "::view-transition-group(root)" });
+      m.anims.forEach((a) => {
+        a.pause();
+        a.currentTime = m.f * DURATION;
+      });
+      m.ready = true;
+      m.onReady?.();
+    })
+    .catch(() => end(m));
+  m.vt.finished.finally(() => {
+    html.classList.remove("vt-active");
+    if (morph === m) morph = null;
+  });
+  return m;
 }
 
-function hide(s: Scene) {
-  s.stop();
-  s.el.classList.remove("is-on", "is-wiping");
-  s.el.setAttribute("inert", "");
-  gsap.set(s.el, { scale: 1, clearProps: "--wipe-r" });
+function end(m: Morph) {
+  try {
+    m.vt.skipTransition();
+  } catch {}
 }
+
+/** Drive the morph to 1 (finish) or 0 (roll back) with the house easing. */
+function settle(m: Morph, to: 0 | 1, ms: number, done: () => void) {
+  m.settling = true;
+  const run = () => {
+    const proxy = { f: m.f };
+    gsap.to(proxy, {
+      f: to,
+      duration: ms / 1000,
+      ease: to === 1 ? "power3.out" : "power3.inOut",
+      onUpdate: () => {
+        m.f = proxy.f;
+        m.anims.forEach((a) => (a.currentTime = m.f * DURATION));
+      },
+      onComplete: done,
+    });
+  };
+  m.ready ? run() : (m.onReady = run);
+}
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/* ---------- public API ---------- */
 
 /** First paint: show the initial mood and play its intro. */
 export function start(mood: Mood = initialMood()) {
-  const s = scenes.get(mood);
-  if (!s) return;
-  scenes.forEach((o, m) => m !== mood && hide(o));
-  prep(s);
-  cur = s;
   curMood = mood;
+  document.documentElement.dataset.mood = mood;
+  showScene(mood);
   document.documentElement.classList.remove("motion-pending");
-  if (reducedMotion()) {
-    s.intro().progress(1);
-  } else {
-    tl = gsap.timeline().add(s.intro(), 0.05);
-  }
   listeners.forEach((fn) => fn(mood));
 }
 
 /** Morph to a mood (click, keyboard, or a snapped release). */
-export function go(mood: Mood, { replay = false } = {}) {
-  const inc = scenes.get(mood);
-  if (!inc) return;
-  const out = cur && cur !== inc ? cur : null;
-  if (cur === inc && !replay) return;
-  if (scrubState) cancelScrub();
-  tl?.progress(1).kill();
-  prep(inc);
-  commit(mood);
-  cur = inc;
-
-  if (reducedMotion()) {
-    inc.intro().progress(1);
-    inc.stop();
-    gsap.fromTo(inc.el, { opacity: 0 }, { opacity: 1, duration: out ? 0.3 : 0, onComplete: () => out && hide(out) });
+export function go(mood: Mood) {
+  if (morph) return;
+  if (mood === curMood) return;
+  if (!canMorph()) {
+    apply(mood);
+    announce(mood);
     return;
   }
-  tl = gsap.timeline();
-  if (out) {
-    inc.el.classList.add("is-wiping");
-    tl.add(out.exit(), 0)
-      .to(out.el, { scale: 1.05, duration: 1.6, ease: "power3.inOut" }, 0.1)
-      .fromTo(inc.el, { ...wipe(0), scale: 1.08 }, { ...wipe(1), scale: 1, duration: 1.6, ease: "power3.inOut" }, 0.2)
-      .add(inc.intro(), 0.55);
-  } else {
-    tl.add(inc.intro(), 0.1);
-  }
-  tl.call(() => {
-    inc.el.classList.remove("is-wiping");
-    if (out) hide(out);
+  const m = (morph = begin(mood));
+  settle(m, 1, DURATION, () => {
+    end(m);
+    announce(mood);
   });
 }
 
 /** Live preview while dragging: p is the slider position, 0..MOODS.length-1. */
 export function scrub(p: number) {
-  if (!cur || reducedMotion()) return;
+  if (!canMorph()) return;
   const ci = MOODS.indexOf(curMood);
-  const dir = p > ci ? 1 : -1;
-  const ti = ci + dir;
-  const f = Math.min(1, Math.abs(p - ci));
-  if (scrubState && MOODS[ti] !== scrubState.target) cancelScrub();
-  if (ti < 0 || ti >= MOODS.length || f < 0.015) {
-    if (scrubState) cancelScrub();
-    return;
+  if (!morph) {
+    if (Math.abs(p - ci) < 0.03) return;
+    const ti = ci + (p > ci ? 1 : -1);
+    if (ti < 0 || ti >= MOODS.length) return;
+    morph = begin(MOODS[ti]);
   }
-  if (!scrubState) {
-    tl?.progress(1).kill();
-    const inc = scenes.get(MOODS[ti]);
-    if (!inc) return;
-    prep(inc);
-    inc.el.classList.add("is-wiping");
-    scrubState = { target: MOODS[ti], inc, ex: cur.exit().pause(), f: 0 };
-  }
-  scrubState.f = f;
-  gsap.set(scrubState.inc.el, { ...wipe(f), scale: 1.08 - 0.08 * f });
-  gsap.set(cur.el, { scale: 1 + 0.05 * f });
-  scrubState.ex.progress(f);
+  const m = morph;
+  if (m.settling) return;
+  const fi = MOODS.indexOf(m.from);
+  const ti = MOODS.indexOf(m.to);
+  const raw = Math.max(0, Math.min(1, (p - fi) / (ti - fi)));
+  m.f = easeInOut(raw);
+  if (m.ready) m.anims.forEach((a) => (a.currentTime = m.f * DURATION));
 }
 
-function cancelScrub() {
-  const s = scrubState;
-  if (!s || !cur) return;
-  scrubState = null;
-  s.ex.progress(0).kill();
-  hide(s.inc);
-  gsap.set(cur.el, { scale: 1 });
-  cur.start();
-}
-
-/** Drag ended at position p: finish the morph, reverse it, or jump further. */
+/** Drag ended at position p: finish the morph, roll it back, or carry on to the far mood. */
 export function release(p: number) {
-  const r = Math.max(0, Math.min(MOODS.length - 1, Math.round(p)));
-  const target = MOODS[r];
-  const s = scrubState;
-  if (!s) {
+  const target = MOODS[Math.max(0, Math.min(MOODS.length - 1, Math.round(p)))];
+  const m = morph;
+  if (!m) {
     if (target !== curMood) go(target);
     return;
   }
-  scrubState = null;
-  if (target === s.target) {
-    const out = cur!;
-    cur = s.inc;
-    commit(target);
-    const d = 0.5 + 0.8 * (1 - s.f);
-    tl = gsap
-      .timeline()
-      .to(s.ex, { progress: 1, duration: 0.4, ease: "power1.out" }, 0)
-      .to(out.el, { scale: 1.05, duration: d, ease: "power3.out" }, 0)
-      .to(s.inc.el, { ...wipe(1), scale: 1, duration: d, ease: "power3.out" }, 0)
-      .add(s.inc.intro(), 0.05)
-      .call(() => {
-        s.inc.el.classList.remove("is-wiping");
-        s.ex.kill();
-        hide(out);
-      });
-  } else if (target === curMood) {
-    gsap
-      .timeline()
-      .to(s.inc.el, { ...wipe(0), scale: 1.08, duration: 0.6, ease: "power3.inOut" }, 0)
-      .to(cur!.el, { scale: 1, duration: 0.6, ease: "power3.inOut" }, 0)
-      .to(s.ex, { progress: 0, duration: 0.6, ease: "power3.out" }, 0)
-      .call(() => {
-        s.ex.kill();
-        hide(s.inc);
-        cur!.start();
-      });
-  } else {
-    s.ex.progress(0).kill();
-    hide(s.inc);
-    gsap.set(cur!.el, { scale: 1 });
-    go(target);
+  if (target === m.from) {
+    settle(m, 0, 600, () => {
+      apply(m.from, { intro: false }); // back to where we were, before the snapshot is lifted
+      end(m);
+    });
+    return;
   }
+  settle(m, 1, 300 + 700 * (1 - m.f), () => {
+    end(m);
+    announce(m.to);
+    if (target !== m.to) m.vt.finished.finally(() => go(target));
+  });
 }
 
 /** Forward pointer movement to the active scene for parallax. */
@@ -247,6 +292,6 @@ export function bindPointer() {
 
 /**
  * Inline <head> script (as a string) that applies the saved mood before first paint.
- * Astro: <script is:inline set:html={HEAD_SCRIPT} />. Next.js: see the "preventing flash" guide.
+ * Astro: <script is:inline set:html={HEAD_SCRIPT} />.
  */
 export const HEAD_SCRIPT = `(function(){var d=document.documentElement,m;try{m=new URLSearchParams(location.search).get('mood')||localStorage.getItem('${STORAGE_KEY}')}catch(e){}if(['electric','core','calm'].indexOf(m)<0)m='${DEFAULT_MOOD}';d.dataset.mood=m;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion-pending');setTimeout(function(){d.classList.remove('motion-pending')},3000)}})();`;

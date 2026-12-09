@@ -1,0 +1,31 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/page/PageHero.astro";
+import SectionHead from "../components/page/SectionHead.astro";
+import MethodSteps from "../components/page/MethodSteps.astro";
+import ClientsStrip from "../components/page/ClientsStrip.astro";
+import Quotes from "../components/page/Quotes.astro";
+import Cta from "../components/page/Cta.astro";
+import { site } from "../data/site";
+import "../styles/pages.css";
+const a = site.postalAddress;
+---
+<Site title="About Mood | Branding & Marketing Agency, Malta" description="Mood is a branding and marketing agency in Msida, Malta. Strategy, identity, content, video, ads and websites, made by one team." current="about" class="pg">
+  <PageHero title="Set the mood." accent={1} lead="The way a brand looks changes how people feel about it before they have read a word. Try it here: switch this site between three moods and notice how the same message lands differently each time. That is the work we do for our clients.">
+    <div class="acts" data-reveal="fade"><a class="btn" href="/work/">See the work</a><a class="link" href="/contact/">Start a project</a></div>
+  </PageHero>
+  <!-- Studio story (who we are, why Mood exists) goes here once Kurt supplies it. No team size, founding year or junior roles. -->
+  <MethodSteps />
+  <ClientsStrip />
+  <Quotes />
+  <section class="sec wrap tight" aria-labelledby="h-studio">
+    <div class="grid">
+      <SectionHead id="h-studio" title="The studio" />
+      <div class="sc reach" data-reveal="fade">
+        <p class="big">{a.streetAddress},<br />{a.addressLocality}, {a.postalCode}, {a.countryName}</p>
+        <p><a class="link" href="/careers/">Careers at Mood</a></p>
+      </div>
+    </div>
+  </section>
+  <Cta />
+</Site>

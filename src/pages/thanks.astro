@@ -1,0 +1,10 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/page/PageHero.astro";
+import "../styles/pages.css";
+---
+<Site title="Thanks | Mood" description="Your message has reached the Mood studio." current="contact" class="pg" noindex>
+  <PageHero title="Thanks. Message received." accent={2} lead="While you wait, have a look at some recent work.">
+    <div class="acts" data-reveal="fade"><a class="btn" href="/work/">See the work</a><a class="link" href="/">Back to the homepage</a></div>
+  </PageHero>
+</Site>

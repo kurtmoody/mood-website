@@ -1,5 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
+import Site from "../layouts/Site.astro";
 import Hero from "../components/Hero.astro";
 import Ticker from "../components/home/Ticker.astro";
 import Intro from "../components/home/Intro.astro";
@@ -8,24 +8,20 @@ import Featured from "../components/home/Featured.astro";
 import Clients from "../components/home/Clients.astro";
 import Method from "../components/home/Method.astro";
 import Work from "../components/home/Work.astro";
-import Footer from "../components/home/Footer.astro";
 import "../styles/sections.css";
 ---
-<Base title="Mood | Branding and marketing agency in Malta" description="Mood is a branding and marketing agency in Msida, Malta. We help you find your mood, and build everything around it.">
-  <main>
-    <Hero />
-    <div class="home-sections">
-      <Ticker />
-      <Intro />
-      <Services />
-      <Featured />
-      <Clients />
-      <Method />
-      <Work />
-    </div>
-  </main>
-  <div class="home-sections"><Footer /></div>
-</Base>
+<Site title="Mood | Branding and marketing agency in Malta" description="Mood is a branding and marketing agency in Msida, Malta. We help you find your mood, and build everything around it.">
+  <Hero />
+  <div class="home-sections">
+    <Ticker />
+    <Intro />
+    <Services />
+    <Featured />
+    <Clients />
+    <Method />
+    <Work />
+  </div>
+</Site>
 
 <script>
   import { initHome } from "../motion/home";

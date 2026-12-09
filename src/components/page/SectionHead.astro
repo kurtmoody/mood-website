@@ -1,0 +1,5 @@
+---
+interface Props { id: string; title: string; intro?: string }
+const { id, title, intro } = Astro.props;
+---
+<div class="sh"><h2 id={id} class="display" data-reveal="words">{title}</h2>{intro && <p data-reveal="fade">{intro}</p>}</div>

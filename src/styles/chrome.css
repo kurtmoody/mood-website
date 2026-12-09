@@ -1,0 +1,102 @@
+/*
+ * Site chrome shared by every page: header, menu, floating mood slider, footer, and the page morph.
+ * --u is one Figma pixel of the 1440 desktop frame (390 on phones). The header uses Core's Figma
+ * coordinates in every mood; only colour and type change.
+ */
+:root { --hd-h: max(88px, calc(min(100vw, 1920px) / 1440 * 160)); }
+/* phones: the mood slider sits under the logo, so the header band is taller */
+@media (max-width: 719px) { :root { --hd-h: calc(100vw / 390 * 150); } }
+
+.skip { position: absolute; left: -999px; top: 8px; z-index: 2000; padding: 10px 14px; background: #000; color: #fff; font: 600 14px/1 var(--font-sans); }
+.skip:focus { left: 8px; }
+
+/* ---------- header ---------- */
+.site-header { position: absolute; inset: 0 0 auto; z-index: 900; height: var(--hd-h); container-type: inline-size; color: var(--ink); pointer-events: none; }
+.hd-stage { --u: calc(min(100cqw, 1920px) / 1440); position: relative; width: calc(var(--u) * 1440); height: 100%; margin-inline: auto; }
+.hd-stage > * { pointer-events: auto; }
+.hd-logo { position: absolute; left: calc(var(--u) * 116); top: calc(var(--u) * 102); width: max(84px, calc(var(--u) * 112)); color: inherit; }
+.hd-logo svg { width: 100%; height: auto; }
+.hd-nav { position: absolute; top: calc(var(--u) * 117); left: 0; }
+.hd-nav a { position: absolute; top: 0; white-space: nowrap; text-decoration: none; padding: 4px 0; border-bottom: 1.5px solid transparent; transition: color 0.25s, border-color 0.25s; }
+.hd-nav a:nth-child(1) { left: calc(var(--u) * 619); }
+.hd-nav a:nth-child(2) { left: calc(var(--u) * 724); }
+.hd-nav a:nth-child(3) { left: calc(var(--u) * 825); }
+.hd-nav a:nth-child(4) { left: calc(var(--u) * 935); }
+.hd-nav a, .hd-menu { font: 700 max(11px, calc(var(--u) * 12)) / 1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+:root[data-mood="electric"] .hd-nav a, :root[data-mood="electric"] .hd-menu { font: 700 max(14px, calc(var(--u) * 16)) / 1 var(--font-condensed); letter-spacing: 0.05em; translate: 0 calc(var(--u) * -2); }
+:root[data-mood="calm"] .hd-nav a, :root[data-mood="calm"] .hd-menu { font-weight: 400; letter-spacing: 0.22em; }
+.hd-nav a:hover, .hd-nav a[aria-current="page"] { border-bottom-color: currentColor; }
+:root[data-mood="electric"] .hd-nav a:hover, :root[data-mood="electric"] .hd-nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+:root[data-mood="core"] .hd-nav a[aria-current="page"] { border-bottom-color: var(--accent); }
+.hd-menu { display: none; position: absolute; right: 20px; top: 22px; padding: 10px 0 10px 12px; border: 0; background: none; color: inherit; cursor: pointer; }
+
+/* menu (phones and small tablets) */
+.menu { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
+.menu::backdrop { background: transparent; }
+.menu-in { display: grid; align-content: start; gap: 48px; min-height: 100%; padding: 22px 20px 40px; }
+.menu-close { justify-self: end; padding: 10px 0 10px 12px; border: 0; background: none; color: inherit; cursor: pointer; font: 700 13px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.menu ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.menu a { display: block; padding: 6px 0; text-decoration: none; font: var(--d-w) 44px/1.05 var(--d-font); text-transform: var(--d-case); color: var(--accent); }
+:root[data-mood="calm"] .menu a { font: italic 400 42px/1.15 var(--font-serif); color: var(--ink); }
+.menu a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.menu[open] .menu-in > nav li { animation: menu-in 0.6s var(--ease-morph) both; }
+.menu[open] li:nth-child(2) { animation-delay: 0.04s; } .menu[open] li:nth-child(3) { animation-delay: 0.08s; }
+.menu[open] li:nth-child(4) { animation-delay: 0.12s; } .menu[open] li:nth-child(5) { animation-delay: 0.16s; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(24px); } }
+
+/* ---------- floating mood slider ---------- */
+.float-ui { position: fixed; inset: 0 0 auto 0; height: 0; z-index: 1000; container-type: inline-size; pointer-events: none; }
+.float-stage { --u: calc(min(100cqw, 1920px) / 1440); position: absolute; top: 0; left: 50%; width: calc(var(--u) * 1440); height: 0; translate: -50% 0; }
+.hd-slider { position: absolute; left: calc(1093 * var(--u)); top: calc(77 * var(--u)); pointer-events: auto; isolation: isolate; view-transition-name: mood-slider; }
+/* once the header has scrolled away, the slider gets a soft backing so it reads over any section */
+.hd-slider::before {
+  content: ""; position: absolute; inset: -12px -26px -6px; z-index: -1; border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  opacity: 0; transform: scale(0.92); transition: opacity 0.4s, transform 0.5s var(--ease-morph);
+}
+.float-ui.is-floating .hd-slider::before { opacity: 1; transform: none; }
+
+@container (max-width: 1023px) {
+  .hd-nav { display: none; }
+  .hd-menu { display: block; }
+}
+@container (max-width: 719px) {
+  .hd-stage, .float-stage { --u: calc(100cqw / 390); width: calc(var(--u) * 390); }
+  .hd-logo { left: 20px; top: 26px; width: 84px; }
+  .hd-slider { left: calc(77 * var(--u)); top: calc(76 * var(--u)); }
+}
+
+/* ---------- page morph (View Transitions; driven by src/motion/engine.ts) ---------- */
+@property --vt-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(circle at var(--vt-x, 80%) var(--vt-y, 10%), #000 calc(var(--vt-r) - 22vmax), transparent var(--vt-r));
+  mask-image: radial-gradient(circle at var(--vt-x, 80%) var(--vt-y, 10%), #000 calc(var(--vt-r) - 22vmax), transparent var(--vt-r));
+  transform-origin: var(--vt-x, 80%) var(--vt-y, 10%);
+}
+::view-transition-old(root) { transform-origin: var(--vt-x, 80%) var(--vt-y, 10%); }
+/* the slider is captured on its own and stays live, so the thumb keeps following the finger mid-morph */
+::view-transition-group(mood-slider) { animation: none; }
+::view-transition-old(mood-slider) { display: none; }
+::view-transition-new(mood-slider) { animation: none; }
+
+/* ---------- footer ---------- */
+.site-footer { container-type: inline-size; background: var(--foot-bg); color: var(--foot-ink); font: 400 12px/16px var(--font-sans); }
+.ft-in { --u: calc(min(100cqw, 1920px) / 1440); display: grid; grid-template-columns: calc(var(--u) * 595) repeat(3, calc(var(--u) * 214)); align-items: start; width: calc(var(--u) * 1208); margin-inline: auto; padding: calc(var(--u) * 113) 0 40px; }
+.ft-icon { width: 63px; color: var(--foot-ink); }
+.ft-icon svg { width: 63px; height: 63px; }
+.ft-h { margin: 0 0 32px; font-family: var(--lab-font); font-weight: var(--lab-w); font-size: var(--lab-size); letter-spacing: var(--lab-ls); line-height: 1.2; text-transform: uppercase; color: var(--foot-lab); }
+.ft-col ul { margin: 0; padding: 0; list-style: none; }
+.ft-col ul, .ft-col address { font-family: var(--list-font); font-style: var(--list-style); font-size: var(--list-size); line-height: 1.4; }
+.ft-col a, .ft-legal a { text-decoration: none; }
+/* 24px minimum touch target (WCAG 2.2 target size) */
+.ft-col li a, .ft-col address a, .ft-legal a { display: inline-block; padding-block: 4px; }
+.ft-col a:hover, .ft-legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ft-legal { grid-column: 1 / -1; display: flex; gap: 24px; margin-top: calc(var(--u) * 110); padding-top: 20px; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); opacity: 0.8; }
+@container (max-width: 719px) {
+  .ft-in { --u: calc(100cqw / 390); width: calc(100% - 40px); grid-template-columns: 1fr 1fr; gap: 40px 16px; padding-top: 64px; }
+  .ft-icon { grid-column: 1 / -1; }
+  .ft-legal { margin-top: 8px; }
+}

@@ -4,16 +4,11 @@
  * The three layers are stacked; the mood engine shows one and morphs between them.
  * Positions are Figma pixels on a 1440-wide frame (390-wide on phones), scaled with container units.
  */
-import Logo from "./Logo.astro";
-import MoodSlider from "./MoodSlider.astro";
-import { NAV, HERO } from "../data/home";
+import { HERO } from "../data/home";
 import { CORE_HAND_LEFT, CORE_HAND_RIGHT, CORE_ARROW } from "../data/art";
 import "../styles/hero.css";
 
 const pos = (x: number, y: number, mx: number, my: number, extra = "") => `--x:${x};--y:${y};--mx:${mx};--my:${my};${extra}`;
-// One header position for every mood (Kurt, 2026-12-09): Core's Figma positions, the default mood.
-const NAV_X = [619, 724, 825, 935];
-const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
 ---
 <div class="hero-wrap" data-hero>
   <section class="hero" aria-labelledby="hero-title">
@@ -22,11 +17,6 @@ const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
     <!-- ELECTRIC -->
     <div class="mood-layer layer-electric" data-layer="electric">
       <div class="stage">
-        <nav class="p hero-nav" data-hero-nav aria-label="Main" style={pos(116, 86, 20, 24)}>
-          <a href="/" class="hero-logo"><Logo label="Mood home" /></a>
-          {NAV.map((l, i) => <a class="nav-link" href={l.href} style={`--nx:${navX.electric[i] - 116}`}>{l.label}</a>)}
-          <button class="menu-btn" type="button">Menu</button>
-        </nav>
 
         <div class="p art e-art" style={pos(0, 187, -175, 395, "--w:1450;--h:483;--ms:.55")} aria-hidden="true">
           <div class="e-hand e-hand--blue"><div class="par"><div class="bob">
@@ -62,11 +52,6 @@ const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
         </filter>
       </svg>
       <div class="stage">
-        <nav class="p hero-nav" data-hero-nav aria-label="Main" style={pos(116, 86, 20, 24)}>
-          <a href="/" class="hero-logo"><Logo label="Mood home" /></a>
-          {NAV.map((l, i) => <a class="nav-link" href={l.href} style={`--nx:${navX.core[i] - 116}`}>{l.label}</a>)}
-          <button class="menu-btn" type="button">Menu</button>
-        </nav>
 
         <p class="p c-title" data-hero-title aria-hidden="true" style={pos(389, 209, 0, 150)}>{HERO.title}</p>
 
@@ -102,11 +87,6 @@ const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
     <div class="mood-layer layer-calm" data-layer="calm">
       <canvas class="k-mesh" aria-hidden="true"></canvas>
       <div class="stage">
-        <nav class="p hero-nav" data-hero-nav aria-label="Main" style={pos(116, 86, 20, 24)}>
-          <a href="/" class="hero-logo"><Logo label="Mood home" /></a>
-          {NAV.map((l, i) => <a class="nav-link" href={l.href} style={`--nx:${navX.calm[i] - 116}`}>{l.label}</a>)}
-          <button class="menu-btn" type="button">Menu</button>
-        </nav>
         <p class="p k-title" data-hero-title aria-hidden="true" style={pos(387, 362, 0, 250)}>Set the <em>mood.</em></p>
         <p class="p k-tagline" data-hero-fade style={pos(463, 453, 35, 330)}>{HERO.tagline}</p>
         <a class="p k-link" data-hero-fade href={HERO.primary.href} style={pos(561, 653, 62, 420)}>{HERO.primary.label}</a>
@@ -117,17 +97,9 @@ const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
   </section>
 </div>
 
-<!-- The mood slider floats above the whole page so the mood can change at any scroll position (Kurt, 2026-12-09).
-     At the top it sits exactly on its Figma spot in the header. -->
-<div class="float-ui" data-float-ui>
-  <div class="float-stage">
-    <MoodSlider class="p hero-slider" />
-  </div>
-</div>
 
 <script>
-  import { register, start, bindPointer } from "../motion/engine";
-  import { initMoodSlider } from "../motion/slider";
+  import { register, bindPointer } from "../motion/engine";
   import { electricScene } from "../motion/scenes/electric";
   import { coreScene } from "../motion/scenes/core";
   import { calmScene } from "../motion/scenes/calm";
@@ -137,7 +109,6 @@ const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
   register("electric", electricScene(layer("electric")));
   register("core", coreScene(layer("core")));
   register("calm", calmScene(layer("calm"), "/moods/feather.jpg"));
-  start();
+  // initSite() (Site layout) starts the engine after this script has registered the scenes
   bindPointer();
-  initMoodSlider(document.querySelector<HTMLElement>("[data-float-ui] .mood-slider")!, wrap.querySelector<HTMLElement>(".hero")!);
 </script>

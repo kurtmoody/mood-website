@@ -1,0 +1,8 @@
+---
+/** Renders a heading's text with its last words in the accent span (serif italic in Calm). */
+import { accentSplit } from "../../lib/content";
+interface Props { text: string; words?: number }
+const { text, words = 2 } = Astro.props;
+const [a, b] = accentSplit(text, words);
+---
+{a}<span class="it">{b}</span>

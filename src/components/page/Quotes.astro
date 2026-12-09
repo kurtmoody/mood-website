@@ -1,0 +1,15 @@
+---
+/** Only confirmed testimonials, word for word (src/data/testimonials.ts). */
+import { confirmedTestimonials } from "../../data/testimonials";
+import SectionHead from "./SectionHead.astro";
+---
+{confirmedTestimonials.length > 0 && (
+  <section class="sec wrap tight" aria-labelledby="h-say">
+    <div class="grid">
+      <SectionHead id="h-say" title="What clients say" />
+      <div class="sc quotes">
+        {confirmedTestimonials.map((t) => <blockquote data-reveal="fade">“{t.quote}”<footer>{t.name}, {t.role}</footer></blockquote>)}
+      </div>
+    </div>
+  </section>
+)}

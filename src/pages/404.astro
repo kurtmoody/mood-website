@@ -1,0 +1,9 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/page/PageHero.astro";
+import "../styles/pages.css";
+---
+<Site title="Page not found | Mood" description="This page has moved or no longer exists." class="pg" noindex>
+  <PageHero title="This page has moved or no longer exists" accent={3} />
+  <section class="wrap" aria-label="Where next"><div class="grid p-hero"><p class="lead">Try the <a href="/">homepage</a>, see our <a href="/work/">work</a>, or <a href="/contact/">get in touch</a>.</p></div></section>
+</Site>

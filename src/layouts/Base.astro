@@ -1,15 +1,37 @@
 ---
+/**
+ * Document shell: <head> (SEO, fonts, the no-flash mood script) and <body>.
+ * SEO rules from the earlier build: unique title and description, self-referencing canonical
+ * with a trailing slash, Open Graph/Twitter tags, Organization + ProfessionalService JSON-LD on
+ * every page, noindex only on /thanks/ and the 404.
+ */
 import { Font } from "astro:assets";
 import { HEAD_SCRIPT } from "../motion/engine";
+import { site, phoneE164 } from "../data/site";
 import "../styles/moods.css";
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description: string;
+  noindex?: boolean;
+  /** extra JSON-LD objects for this page (Service, CreativeWork, BreadcrumbList) */
+  jsonLd?: Record<string, unknown>[];
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const origin = Astro.site!.origin;
+const org = {
+  "@context": "https://schema.org",
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": `${origin}/#org`,
+  name: site.name,
+  url: `${origin}/`,
+  email: site.email,
+  telephone: phoneE164,
+  address: { "@type": "PostalAddress", ...site.postalAddress, countryName: undefined },
+};
+const graph = [org, ...jsonLd.map((o) => ({ "@context": "https://schema.org", ...o }))];
 ---
 <!doctype html>
 <html lang="en-MT" data-mood="core">
@@ -17,13 +39,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mood" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_MT" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- og:image (1200x630) is added once the share image is designed -->
     <!-- apply the saved mood before first paint: no flash -->
     <script is:inline set:html={HEAD_SCRIPT} />
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-condensed" />
     <Font cssVariable="--font-serif" />
+    {graph.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   </head>
   <body>
     <slot />

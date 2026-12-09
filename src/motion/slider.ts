@@ -13,7 +13,7 @@
 import { gsap } from "gsap";
 import { MOODS, MOOD_LABELS, currentMood, go, onMoodChange, release, scrub, setOrigin, type Mood } from "./engine";
 
-export function initMoodSlider(root: HTMLElement, wipeHost?: HTMLElement) {
+export function initMoodSlider(root: HTMLElement) {
   const track = root.querySelector<HTMLElement>(".mood-slider__track")!;
   const thumb = root.querySelector<HTMLElement>(".mood-slider__thumb")!;
   const labels = [...root.querySelectorAll<HTMLButtonElement>("[data-stop]")];
@@ -28,11 +28,10 @@ export function initMoodSlider(root: HTMLElement, wipeHost?: HTMLElement) {
     const x = (p / last) * geo().w;
     animate ? gsap.to(thumb, { x, duration: 0.5, ease: "power3.out", overwrite: true }) : gsap.set(thumb, { x, overwrite: true });
   };
-  /** the wipe grows out of the thumb, measured in the wipe host's coordinates */
+  /** the morph grows out of the thumb (viewport px) */
   const originFromThumb = () => {
     const t = thumb.getBoundingClientRect();
-    const h = (wipeHost ?? document.body).getBoundingClientRect();
-    setOrigin(t.left + t.width / 2 - h.left, t.top + t.height / 2 - h.top);
+    setOrigin(t.left + t.width / 2, t.top + t.height / 2);
   };
   const sync = (m: Mood) => {
     const i = MOODS.indexOf(m);

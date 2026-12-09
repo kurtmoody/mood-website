@@ -1,0 +1,35 @@
+---
+/**
+ * Every page: shared header (with the floating mood slider), main content and footer.
+ * One engine everywhere: the slider morphs the whole page live while it is dragged.
+ * Pages with hero art register their scenes in their own module script, which runs before this
+ * one because module scripts execute in document order (see Hero.astro).
+ */
+import Base from "./Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/chrome.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** which main nav item is current: work | services | about | contact */
+  current?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  /** extra class on <main> */
+  class?: string;
+}
+const { current, class: cls, ...seo } = Astro.props;
+---
+<Base {...seo}>
+  <Header current={current} />
+  <main id="main" class={cls} tabindex="-1">
+    <slot />
+  </main>
+  <Footer />
+  <script>
+    import { initSite } from "../motion/site";
+    initSite();
+  </script>
+</Base>

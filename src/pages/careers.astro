@@ -1,0 +1,8 @@
+---
+import TextPage from "../components/page/TextPage.astro";
+import { site, emailHref } from "../data/site";
+---
+<TextPage draft title="Careers at Mood" accent={2} metaTitle="Careers | Mood, Malta" description="Working at Mood, a branding and marketing agency in Msida, Malta." lead="Working at Mood, a branding and marketing studio in Msida." crumb="Careers">
+  <p class="tbc">Careers text and any open roles to be supplied by Kurt.</p>
+  <p>Get in touch at <a href={emailHref}>{site.email}</a>.</p>
+</TextPage>

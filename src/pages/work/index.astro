@@ -1,0 +1,33 @@
+---
+import { Picture } from "astro:assets";
+import Site from "../../layouts/Site.astro";
+import PageHero from "../../components/page/PageHero.astro";
+import ClientsStrip from "../../components/page/ClientsStrip.astro";
+import Quotes from "../../components/page/Quotes.astro";
+import Cta from "../../components/page/Cta.astro";
+import { publishedWork } from "../../lib/content";
+import "../../styles/pages.css";
+const projects = await publishedWork();
+// Service filters are added once there are six or more published projects.
+---
+<Site title="Our Work | Branding & Marketing Case Studies | Mood" description="Case studies from Mood, a branding and marketing agency in Malta: identities, websites, video and campaigns for local brands." current="work" class="pg">
+  <PageHero title="Selected work" accent={1} lead="We build brands people remember and campaigns that prove they worked, from the first idea to the last lead." />
+  <section class="sec wrap tight" aria-label="Projects">
+    <ul class="cards" data-stagger>
+      {projects.map((p) => (
+        <li data-stagger-item><a href={`/work/${p.id}/`}>
+          <div class="ph">
+            {p.data.cover
+              ? <Picture src={p.data.cover.src} alt={p.data.cover.alt} formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(max-width: 767px) 90vw, 45vw" loading="lazy" decoding="async" />
+              : <span class="none" aria-hidden="true"></span>}
+          </div>
+          <div class="meta"><h2 class="card-h">{p.data.client}</h2><span class="label">{p.data.services.slice(0, 4).join(" · ")}</span></div>
+          <p>{p.data.summary}</p>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+  <ClientsStrip />
+  <Quotes />
+  <Cta />
+</Site>

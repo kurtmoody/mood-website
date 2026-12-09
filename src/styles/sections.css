@@ -172,22 +172,6 @@ figure { margin: 0; }
 .work .btn-outline { border-color: var(--alt-ink); color: var(--alt-ink); }
 .work .btn-outline:hover { background: var(--alt-ink); color: var(--alt); }
 
-/* ---------- footer ---------- */
-.site-footer { background: var(--bg); color: var(--ink); padding: calc(var(--u) * 113) 0 40px; font: 400 12px/16px var(--font-sans); }
-.footer-grid { display: grid; grid-template-columns: calc(var(--u) * 595) repeat(3, calc(var(--u) * 214)); align-items: start; }
-.footer-icon { width: 63px; color: var(--cream); }
-:root[data-mood="core"] .footer-icon, :root[data-mood="calm"] .footer-icon { color: #000; }
-.footer-icon svg { width: 63px; height: 63px; }
-.footer-h { margin: 0 0 32px; font-family: var(--lab-font); font-weight: var(--lab-w); font-size: var(--lab-size); letter-spacing: var(--lab-ls); line-height: 1.2; text-transform: uppercase; color: var(--accent); }
-.footer-col ul, .footer-col address { font-family: var(--list-font); font-style: var(--list-style); font-size: var(--list-size); line-height: 1.35; }
-.footer-col ul { margin: 0; padding: 0; list-style: none; }
-.footer-col a { text-decoration: none; }
-.footer-col a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.footer-col address { font-style: normal; }
-.footer-legal { display: flex; gap: 24px; margin-top: calc(var(--u) * 110); padding-top: 20px; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); opacity: 0.8; }
-.footer-legal a { text-decoration: none; }
-.footer-legal a:hover { text-decoration: underline; }
-
 /* ---------- phones (390 frame) ---------- */
 @container (max-width: 719px) {
   .sec { --u: calc(100cqw / 390); }
@@ -222,10 +206,6 @@ figure { margin: 0; }
   .work-grid { grid-template-columns: 1fr; gap: 44px; }
   .work-media { border-radius: 40px; height: auto; aspect-ratio: 4 / 3.4; min-height: 0; }
   .work-cap .icon-box { top: 18px; }
-  .site-footer { padding-top: 64px; }
-  .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
-  .footer-icon { grid-column: 1 / -1; }
-  .footer-legal { margin-top: 48px; }
   .ticker-toggle { right: 10px; bottom: 8px; }
 }
 
@@ -234,7 +214,7 @@ figure { margin: 0; }
 }
 .h-display .m { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
-/* fonts can't tween, so on a mood switch the type re-sets softly instead of snapping (see motion/home.ts) */
-.retype { animation: retype 0.7s var(--ease-morph); }
-@keyframes retype { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .retype { animation: none; } }
+
+/* <Picture> wraps each <img>: let the img size against its frame as before */
+.home-sections picture { display: contents; }
+.work-none { display: block; width: 100%; height: 100%; background: color-mix(in srgb, var(--alt-ink) 10%, transparent); }

@@ -1,4 +1,5 @@
 ---
+import { Picture } from "astro:assets";
 import { INTRO } from "../../data/home";
 import Icon from "./Icons.astro";
 ---
@@ -10,7 +11,7 @@ import Icon from "./Icons.astro";
       <a class="btn-outline" href={INTRO.cta.href} data-reveal="fade">{INTRO.cta.label}<Icon name="arrow-ne" /></a>
     </div>
     <figure class="intro-media round-79" data-reveal="clip">
-      <img src={INTRO.image.src} alt={INTRO.image.alt} width={INTRO.image.w} height={INTRO.image.h} loading="lazy" decoding="async" data-parallax-img />
+      <Picture src={INTRO.image.src} alt={INTRO.image.alt} formats={["avif", "webp"]} widths={[400, 662]} sizes="(max-width: 719px) 90vw, 46vw" loading="lazy" decoding="async" data-parallax-img />
     </figure>
   </div>
 </section>

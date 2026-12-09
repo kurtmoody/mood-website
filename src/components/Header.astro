@@ -1,0 +1,40 @@
+---
+/**
+ * Site header: one position in every mood (Kurt, 2026-12-09), at Core's Figma coordinates.
+ * Sits over the top of every page. The mood slider floats separately (fixed) so it stays
+ * reachable while scrolling; at the top of the page it lands exactly on its header spot.
+ */
+import Logo from "./Logo.astro";
+import MoodSlider from "./MoodSlider.astro";
+import { NAV } from "../data/home";
+interface Props { current?: string }
+const { current } = Astro.props;
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="hd-stage">
+    <a href="/" class="hd-logo"><Logo label="Mood, home" /></a>
+    <nav class="hd-nav" aria-label="Main">
+      {NAV.map((l) => <a href={l.href} aria-current={current === l.key ? "page" : undefined}>{l.label}</a>)}
+    </nav>
+    <button class="hd-menu" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>Menu</button>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu" data-menu>
+  <div class="menu-in">
+    <button class="menu-close" type="button" data-menu-close>Close</button>
+    <nav aria-label="Main">
+      <ul role="list">
+        <li><a href="/">Home</a></li>
+        {NAV.map((l) => <li><a href={l.href} aria-current={current === l.key ? "page" : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+<div class="float-ui" data-float-ui>
+  <div class="float-stage">
+    <MoodSlider class="hd-slider" />
+  </div>
+</div>

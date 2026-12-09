@@ -1,0 +1,19 @@
+---
+/**
+ * Long-text pages (privacy, cookies, careers). The reading layout is the same in every mood.
+ * While the approved text is missing the page is a draft: it shows what is still needed, is kept
+ * out of search (noindex) and prints a build warning. Never ship invented legal text.
+ */
+import Site from "../../layouts/Site.astro";
+import PageHero from "./PageHero.astro";
+import "../../styles/pages.css";
+interface Props { title: string; accent?: number; metaTitle: string; description: string; lead: string; crumb: string; draft?: boolean }
+const { title, accent = 1, metaTitle, description, lead, crumb, draft = false } = Astro.props;
+if (draft) console.warn(`[content] ${Astro.url.pathname} is a draft: approved text still needed before launch.`);
+---
+<Site title={metaTitle} description={description} class="pg" noindex={draft}>
+  <PageHero title={title} accent={accent} lead={lead} crumbs={[{ label: "Home", href: "/" }, { label: crumb }]} />
+  <section class="sec wrap tight" aria-label={crumb}>
+    <div class="grid"><article class="prose"><slot /></article></div>
+  </section>
+</Site>

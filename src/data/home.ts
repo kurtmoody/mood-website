@@ -1,9 +1,13 @@
+import drinks from "../assets/home/drinks.jpg";
+import everly from "../assets/home/everly.jpg";
+import dgLaptop from "../assets/home/dg-laptop.jpg";
 /** Homepage copy (from the Figma homepage). Moves to the CMS later; the words are the same in every mood. */
+/** Main menu, in the order of the approved sitemap (Work, Services, About + Let's talk). */
 export const NAV = [
-  { label: "Work", href: "/work/" },
-  { label: "About", href: "/about/" },
-  { label: "Services", href: "/services/" },
-  { label: "Let’s Talk", href: "/contact/" },
+  { label: "Work", href: "/work/", key: "work" },
+  { label: "Services", href: "/services/", key: "services" },
+  { label: "About", href: "/about/", key: "about" },
+  { label: "Let’s Talk", href: "/contact/", key: "contact" },
 ];
 
 export const HERO = {
@@ -20,7 +24,7 @@ export const INTRO = {
   title: "We don’t over complicate things.",
   body: "We keep your brand sharp, your content on point, and your process smooth from start to finish with room to explore, evolve, and try new things along the way.",
   cta: { label: "View project", href: "/work/dean-gera/" },
-  image: { src: "/home/drinks.jpg", alt: "Two women toasting with cocktails in a bar", w: 662, h: 389 },
+  image: { src: drinks, alt: "Two women toasting with cocktails in a bar" },
 };
 
 /**
@@ -67,13 +71,13 @@ export const SERVICES: Service[] = [
     lead: "Fast, considered sites designed to turn visitors into enquiries and sales.",
   },
 ];
-export const SERVICE_IMAGE = { src: "/home/everly.jpg", alt: "", w: 299, h: 292 };
+export const SERVICE_IMAGE = { src: everly, alt: "" };
 
 export const FEATURED = {
   title: "A warmer identity across salons",
   client: "Dean Gera Salons",
   href: "/work/dean-gera/",
-  image: { src: "/home/dg-laptop.jpg", alt: "The Dean Gera Salons website on a laptop", w: 1440, h: 744 },
+  image: { src: dgLaptop, alt: "The Dean Gera Salons website on a laptop" },
 };
 
 export const CLIENTS_TITLE = "Join the brands that trust our vision";
@@ -84,7 +88,7 @@ export const CLIENTS = [
   ["firetech", "Firetech"], ["gdn-ventures", "GDN Ventures"], ["jeremy-gingell", "Jeremy Gingell"], ["ligi-ai", "ligi.ai"], ["malta-polo-club", "Malta Polo Club"],
   ["malta-property-show", "Malta Property Show"], ["misco", "Misco"], ["pro-limestone", "Pro Limestone"], ["propjeta-malta", "Propjetà Malta"], ["sara-paris", "Sara Paris"],
   ["solar-solutions", "Solar Solutions"], ["botanical-rooftop", "The Botanical Rooftop"], ["valentina-hotel", "Valentina Hotel"], ["vouch", "Vouch"],
-].map(([slug, name]) => ({ slug, name, src: `/home/clients/${slug}.png`, w: LOGO_SIZES[slug][0], h: LOGO_SIZES[slug][1] }));
+].map(([slug, name]) => ({ slug, name, src: `/clients/${slug}.png`, w: LOGO_SIZES[slug][0], h: LOGO_SIZES[slug][1] }));
 
 
 export const METHOD = {
@@ -97,30 +101,10 @@ export const METHOD = {
   ],
 };
 
-/** Selected work. Titles follow Figma; every image is the Dean Gera signage placeholder until real images arrive. */
+/** Selected work: the published case studies (src/content/work), in their order. */
 export const WORK = {
   title: "Selected work",
   all: { label: "See all the work", href: "/work/" },
-  projects: [
-    { title: "Dean Gera Salons", client: "Dean Gera", href: "/work/dean-gera/", size: "tall" },
-    { title: "Malta Budget Insights", client: "NM Group", href: "/work/", size: "wide" },
-    { title: "Misco", client: "Misco", href: "/work/misco/", size: "full" },
-  ],
-  image: { src: "/home/dg-signage.jpg", alt: "Dean Gera Salons signage on a sunlit wall", w: 1181, h: 527 },
-};
-
-/** Footer. Social handles come from the earlier build and were never confirmed. */
-export const FOOTER = {
-  cols: [
-    { title: "Change your mood", links: [{ label: "Contact", href: "/contact/" }, { label: "Careers", href: "/careers/" }] },
-    { title: "Follow our socials", links: [
-      { label: "Linkedin", href: "https://www.linkedin.com/company/mood-malta/" },
-      { label: "Instagram", href: "https://www.instagram.com/mood.malta/" },
-      { label: "Facebook", href: "https://www.facebook.com/mood.malta/" },
-    ] },
-  ],
-  email: "info@mood.mt",
-  phone: "+356 9991 1386",
-  address: ["New Street off", "Regional Road,", "Msida, MSD 1111,", "Malta"],
-  legal: [{ label: "Privacy", href: "/privacy/" }, { label: "Cookies", href: "/cookies/" }],
+  /** card shapes from the Figma grid, used in turn */
+  sizes: ["tall", "wide", "full"] as const,
 };

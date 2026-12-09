@@ -1,0 +1,11 @@
+---
+import { site, emailHref } from "../../data/site";
+interface Props { label?: string; href?: string }
+const { label = "Start a project", href = "/contact/" } = Astro.props;
+---
+<section class="sec cta" aria-labelledby="h-cta">
+  <div class="wrap grid">
+    <h2 id="h-cta" class="display" data-reveal="words">Have something in mind? <span class="it">Let’s talk.</span></h2>
+    <div class="acts" data-reveal="fade"><a class="btn" href={href}>{label}</a><a class="link" href={emailHref}>{site.email}</a></div>
+  </div>
+</section>

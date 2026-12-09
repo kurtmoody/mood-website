@@ -1,0 +1,12 @@
+---
+import { confirmedClients } from "../../data/clients";
+import SectionHead from "./SectionHead.astro";
+---
+<section class="sec wrap tight" aria-labelledby="h-cl">
+  <div class="grid">
+    <SectionHead id="h-cl" title="Clients include" />
+    <ul class="sc clients" data-stagger>
+      {confirmedClients.map((c) => <li data-stagger-item>{c.name}</li>)}
+    </ul>
+  </div>
+</section>

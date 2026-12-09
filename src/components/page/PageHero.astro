@@ -1,0 +1,38 @@
+---
+/**
+ * Inner-page hero: breadcrumb, h1, lead and actions. Same position in every mood (centred),
+ * only colour and type change. In Calm the band carries the soft mesh.
+ */
+import Accent from "./Accent.astro";
+interface Crumb { label: string; href?: string }
+interface Props {
+  title: string;
+  /** how many trailing words take the accent */
+  accent?: number;
+  lead?: string;
+  crumbs?: Crumb[];
+  /** case study hero: smaller h1 */
+  variant?: "page" | "case";
+}
+const { title, accent = 2, lead, crumbs = [], variant = "page" } = Astro.props;
+const isCase = variant === "case";
+---
+<div class={isCase ? "cs-top-bg" : "top-bg"}>
+  <section class={isCase ? "cs-top wrap" : "wrap"} aria-labelledby="pg-title">
+    <div class={isCase ? "grid cs-hero" : "grid p-hero"}>
+      {crumbs.length > 0 && (
+        <nav class="crumbs label" aria-label="Breadcrumb">
+          {crumbs.map((c, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </>
+          ))}
+        </nav>
+      )}
+      <h1 id="pg-title" class="display" data-reveal="words"><Accent text={title} words={accent} /></h1>
+      {lead && <p class="lead" data-reveal="fade">{lead}</p>}
+      <slot />
+    </div>
+  </section>
+</div>

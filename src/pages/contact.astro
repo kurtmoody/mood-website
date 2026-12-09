@@ -1,0 +1,64 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/page/PageHero.astro";
+import { allServices } from "../lib/content";
+import { site, emailHref, phoneHref } from "../data/site";
+import "../styles/pages.css";
+const services = await allServices();
+const a = site.postalAddress;
+/*
+ * The form posts to the enquiry endpoint (a Cloudflare Worker route that emails the studio, with
+ * Turnstile against spam). Until PUBLIC_ENQUIRY_ENDPOINT is set the form says so on submit instead of
+ * pretending to send. The current mood goes with every enquiry as a hidden field.
+ * Budget bands go in once they are confirmed from the copy deck.
+ */
+const endpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT ?? "";
+---
+<Site title="Contact Mood | Start a Project in Malta" description="Tell us about your brand or campaign. Email info@mood.mt, call +356 9991 1386, or send an enquiry from this page." current="contact" class="pg">
+  <PageHero title="Let’s talk." accent={1} lead="Tell us where your brand is now and where you want it to be." />
+  <section class="sec wrap tight" aria-label="Enquiry form and contact details">
+    <div class="grid contact-grid">
+      <form class="sc form" action={endpoint || "/thanks/"} method="post" data-enquiry data-endpoint={endpoint} data-reveal="fade">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="field"><label for="f-co">Company <span class="hint">(optional)</span></label><input id="f-co" name="company" autocomplete="organization" /></div>
+        <div class="field"><label for="f-tel">Phone <span class="hint">(optional)</span></label><input id="f-tel" name="phone" type="tel" autocomplete="tel" /></div>
+        <fieldset class="field full chips-wrap">
+          <legend>What do you need? <span class="hint">(pick any)</span></legend>
+          <div class="chips">
+            {services.map((s) => <label><input type="checkbox" name="service" value={s.id} /><span>{s.data.name}</span></label>)}
+            <label><input type="checkbox" name="service" value="unsure" /><span>Not sure yet</span></label>
+          </div>
+        </fieldset>
+        <div class="field full"><label for="f-msg">Tell us about the project</label><textarea id="f-msg" name="message" required></textarea></div>
+        <input type="hidden" name="mood" value="core" data-mood-field />
+        <div class="full send">
+          <button class="btn" type="submit">Send enquiry</button>
+          <span class="hint">We use your details only to reply to this enquiry. <a href="/privacy/">Privacy</a></span>
+        </div>
+        <p class="form-status full" role="status" aria-live="polite" data-form-status></p>
+      </form>
+      <aside class="sh reach" data-reveal="fade">
+        <div><span class="label">Email</span><p class="big"><a href={emailHref}>{site.email}</a></p></div>
+        <div><span class="label">Phone</span><p class="big"><a href={phoneHref}>{site.phone}</a></p></div>
+        <div><span class="label">Studio</span><p>{a.streetAddress}, {a.addressLocality}, {a.postalCode}, {a.countryName}</p></div>
+      </aside>
+    </div>
+  </section>
+</Site>
+
+<script>
+  import { onMoodChange, currentMood } from "../motion/engine";
+  const form = document.querySelector<HTMLFormElement>("[data-enquiry]");
+  const field = form?.querySelector<HTMLInputElement>("[data-mood-field]");
+  if (form && field) {
+    field.value = document.documentElement.dataset.mood ?? currentMood();
+    onMoodChange((m) => (field.value = m));
+    form.addEventListener("submit", (e) => {
+      if (form.dataset.endpoint) return;
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>("[data-form-status]");
+      if (status) status.textContent = "Sending isn’t switched on yet in this preview. Please email info@mood.mt instead.";
+    });
+  }
+</script>
