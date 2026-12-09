@@ -1,0 +1,16 @@
+---
+import { INTRO } from "../../data/home";
+import Icon from "./Icons.astro";
+---
+<section class="sec intro" aria-labelledby="intro-title">
+  <div class="wrap intro-grid">
+    <div class="intro-copy">
+      <h2 id="intro-title" class="h-display" data-reveal="words">{INTRO.title}</h2>
+      <p class="intro-body" data-reveal="fade">{INTRO.body}</p>
+      <a class="btn-outline" href={INTRO.cta.href} data-reveal="fade">{INTRO.cta.label}<Icon name="arrow-ne" /></a>
+    </div>
+    <figure class="intro-media round-79" data-reveal="clip">
+      <img src={INTRO.image.src} alt={INTRO.image.alt} width={INTRO.image.w} height={INTRO.image.h} loading="lazy" decoding="async" data-parallax-img />
+    </figure>
+  </div>
+</section>

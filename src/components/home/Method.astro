@@ -1,0 +1,19 @@
+---
+import { METHOD } from "../../data/home";
+---
+<section class="sec method" aria-labelledby="method-title" data-method>
+  <div class="method-head"><h2 id="method-title" class="h-display" data-reveal="words">{METHOD.title}</h2></div>
+  <ol class="method-list" role="list">
+    {METHOD.steps.map((s, i) => (
+      <li class:list={["method-row", i === 0 && "is-active"]} data-method-row>
+        <span class="method-l" aria-hidden="true"></span><span class="method-r" aria-hidden="true"></span>
+        <h3 class="method-name">
+          <button type="button" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`method-${i}`} data-method-btn>
+            <span class="method-num">{String(i + 1).padStart(2, "0")}</span> {s.name}
+          </button>
+        </h3>
+        <p class="method-text" id={`method-${i}`}>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>

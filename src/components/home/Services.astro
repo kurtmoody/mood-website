@@ -1,0 +1,37 @@
+---
+import { SERVICES, SERVICE_IMAGE } from "../../data/home";
+import Icon from "./Icons.astro";
+---
+<section class="sec services" aria-labelledby="services-title">
+  <h2 id="services-title" class="visually-hidden">Services</h2>
+  <ul class="wrap svc-grid" role="list" data-stagger>
+    {SERVICES.map((s) => (
+      <li class="svc-card" data-stagger-item>
+        <div class="svc-media">
+          <img src={SERVICE_IMAGE.src} alt={SERVICE_IMAGE.alt} width={SERVICE_IMAGE.w} height={SERVICE_IMAGE.h} loading="lazy" decoding="async" />
+          <span class="svc-tint" aria-hidden="true"></span>
+        </div>
+        <h3 class="svc-title">{s.title}</h3>
+        <p class="svc-blurb">{s.blurb}</p>
+        <button class="svc-open icon-box" type="button" aria-haspopup="dialog" aria-controls={`svc-${s.slug}`} data-svc-open={s.slug}>
+          <Icon name="arrow-ne" /><span class="visually-hidden">More about {s.title}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  {SERVICES.map((s) => (
+    <dialog class="svc-dialog" id={`svc-${s.slug}`} aria-labelledby={`svc-${s.slug}-t`} data-lenis-prevent>
+      <div class="svc-panel" data-svc-panel>
+        <button class="svc-close" type="button" data-svc-close><Icon name="close" /><span class="visually-hidden">Close</span></button>
+        <h3 class="svc-panel-title" id={`svc-${s.slug}-t`}>{s.title}</h3>
+        <p class="svc-lead">{s.lead}</p>
+        {s.details && (
+          <dl class="svc-details">
+            {s.details.map((d) => (<div><dt>{d.title}</dt><dd>{d.text}</dd></div>))}
+          </dl>
+        )}
+        <a class="svc-more" href={s.href}>See the service<Icon name="arrow-right" /></a>
+      </div>
+    </dialog>
+  ))}
+</section>

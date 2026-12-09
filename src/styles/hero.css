@@ -13,8 +13,19 @@
   isolation: isolate;
 }
 .stage { position: absolute; inset: 0 auto 0 50%; width: calc(var(--u) * 1440); translate: -50% 0; }
-.stage--ui { z-index: 1000; pointer-events: none; }
-.stage--ui > * { pointer-events: auto; }
+/* floating mood slider: fixed to the viewport, same coordinates as the header */
+.float-ui { position: fixed; inset: 0 0 auto 0; height: 0; z-index: 1000; container-type: inline-size; pointer-events: none; }
+.float-stage { --u: calc(min(100cqw, 1920px) / 1440); position: absolute; top: 0; left: 50%; width: calc(var(--u) * 1440); height: 0; translate: -50% 0; }
+.float-ui .hero-slider { pointer-events: auto; isolation: isolate; }
+/* once the header has scrolled away, the slider gets a soft backing so it reads over any section */
+.float-ui .hero-slider::before {
+  content: ""; position: absolute; inset: -12px -26px -6px; z-index: -1; border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  opacity: 0; transform: scale(0.92); transition: opacity 0.4s, transform 0.5s var(--ease-morph);
+}
+.float-ui.is-floating .hero-slider::before { opacity: 1; transform: none; }
 .p { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); margin: 0; }
 
 /* layers: only the current mood shows; the engine takes over after hydration */
@@ -122,6 +133,7 @@
     font: 500 14px/1 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase;
   }
   .hero-slider { left: calc(77 * var(--u)); top: calc(76 * var(--u)); }
+  .float-stage { --u: calc(100cqw / 390); width: calc(var(--u) * 390); }
   .e-title { font-size: calc(var(--u) * 92); line-height: calc(var(--u) * 74); }
   .e-tagline { width: calc(var(--u) * 230); font-size: 15px; }
   .e-btn, .e-link { font-size: 12px; gap: 10px; }

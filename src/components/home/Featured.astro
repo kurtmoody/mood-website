@@ -1,0 +1,13 @@
+---
+import { FEATURED } from "../../data/home";
+import Icon from "./Icons.astro";
+---
+<section class="sec featured" aria-labelledby="featured-title">
+  <div class="featured-media" aria-hidden="true">
+    <img src={FEATURED.image.src} alt="" width={FEATURED.image.w} height={FEATURED.image.h} loading="lazy" decoding="async" data-featured-img />
+  </div>
+  <div class="featured-copy">
+    <h2 id="featured-title" class="h-display" data-reveal="words">{FEATURED.title}</h2>
+    <a class="circle-link" href={FEATURED.href} data-reveal="fade"><span>{FEATURED.client}</span><span class="circle"><Icon name="arrow-right" /></span></a>
+  </div>
+</section>

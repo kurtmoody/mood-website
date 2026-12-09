@@ -1,0 +1,15 @@
+---
+import { TICKER } from "../../data/home";
+import Icon from "./Icons.astro";
+const run = TICKER.join(" * ") + " * ";
+---
+<section class="sec ticker" aria-label="What we do" data-ticker>
+  <p class="visually-hidden">{TICKER.join(", ")}</p>
+  <div class="ticker-track" aria-hidden="true" data-ticker-track>
+    <span class="ticker-run">{run}</span><span class="ticker-run">{run}</span>
+  </div>
+  <button class="ticker-toggle" type="button" aria-pressed="false" data-ticker-toggle>
+    <span class="t-pause"><Icon name="pause" /></span><span class="t-play"><Icon name="play" /></span>
+    <span class="visually-hidden">Pause the moving text</span>
+  </button>
+</section>

@@ -11,7 +11,9 @@ import { CORE_HAND_LEFT, CORE_HAND_RIGHT, CORE_ARROW } from "../data/art";
 import "../styles/hero.css";
 
 const pos = (x: number, y: number, mx: number, my: number, extra = "") => `--x:${x};--y:${y};--mx:${mx};--my:${my};${extra}`;
-const navX = { electric: [616, 709, 798, 917], core: [619, 724, 825, 935], calm: [587, 692, 793, 913] };
+// One header position for every mood (Kurt, 2026-12-09): Core's Figma positions, the default mood.
+const NAV_X = [619, 724, 825, 935];
+const navX = { electric: NAV_X, core: NAV_X, calm: NAV_X };
 ---
 <div class="hero-wrap" data-hero>
   <section class="hero" aria-labelledby="hero-title">
@@ -112,10 +114,15 @@ const navX = { electric: [616, 709, 798, 917], core: [619, 724, 825, 935], calm:
       </div>
     </div>
 
-    <div class="stage stage--ui">
-      <MoodSlider class="p hero-slider" />
-    </div>
   </section>
+</div>
+
+<!-- The mood slider floats above the whole page so the mood can change at any scroll position (Kurt, 2026-12-09).
+     At the top it sits exactly on its Figma spot in the header. -->
+<div class="float-ui" data-float-ui>
+  <div class="float-stage">
+    <MoodSlider class="p hero-slider" />
+  </div>
 </div>
 
 <script>
@@ -132,5 +139,5 @@ const navX = { electric: [616, 709, 798, 917], core: [619, 724, 825, 935], calm:
   register("calm", calmScene(layer("calm"), "/moods/feather.jpg"));
   start();
   bindPointer();
-  initMoodSlider(wrap.querySelector<HTMLElement>(".mood-slider")!, wrap.querySelector<HTMLElement>(".hero")!);
+  initMoodSlider(document.querySelector<HTMLElement>("[data-float-ui] .mood-slider")!, wrap.querySelector<HTMLElement>(".hero")!);
 </script>

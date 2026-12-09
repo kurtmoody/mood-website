@@ -1,0 +1,23 @@
+---
+/** Small line icons from the Figma file, drawn in currentColor. */
+interface Props { name: "arrow-ne" | "arrow-right" | "plus" | "close" | "pause" | "play"; class?: string }
+const { name, class: cls } = Astro.props;
+---
+{name === "arrow-ne" && (
+  <svg class={cls} viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 13 13 1M4 1h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+)}
+{name === "arrow-right" && (
+  <svg class={cls} viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M1 7h16M11 1l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+)}
+{name === "plus" && (
+  <svg class={cls} viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 1v18M1 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+)}
+{name === "close" && (
+  <svg class={cls} viewBox="0 0 25 25" fill="none" aria-hidden="true"><path d="M1 1.2 23 23.2M23.2 1 1.8 23.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+)}
+{name === "pause" && (
+  <svg class={cls} viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor" /></svg>
+)}
+{name === "play" && (
+  <svg class={cls} viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg>
+)}

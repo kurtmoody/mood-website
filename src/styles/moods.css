@@ -11,6 +11,15 @@
 @property --slider-label { syntax: "<color>"; inherits: true; initial-value: #000000; }
 @property --slider-active { syntax: "<color>"; inherits: true; initial-value: #ff5353; }
 
+/* section surfaces below the hero (same layout in every mood, only these change) */
+@property --panel { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --panel-ink { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --band { syntax: "<color>"; inherits: true; initial-value: #ff5353; }
+@property --band-ink { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --alt { syntax: "<color>"; inherits: true; initial-value: #ff8275; }
+@property --alt-ink { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
 :root {
   --blue: #3155ff;
   --lime: #ceff00;
@@ -19,9 +28,12 @@
   --coral-soft: #ff8275;
   --sand: #fbd78a;
   --periwinkle: #c6d0ff;
+  --periwinkle-deep: #8ca0fc;
   --ease-morph: cubic-bezier(0.76, 0, 0.24, 1);
   transition: --bg 0.9s var(--ease-morph), --ink 0.9s var(--ease-morph), --accent 0.9s var(--ease-morph),
-    --soft 0.9s var(--ease-morph), --slider-label 0.9s var(--ease-morph), --slider-active 0.9s var(--ease-morph);
+    --soft 0.9s var(--ease-morph), --slider-label 0.9s var(--ease-morph), --slider-active 0.9s var(--ease-morph),
+    --panel 0.9s var(--ease-morph), --panel-ink 0.9s var(--ease-morph), --band 0.9s var(--ease-morph), --band-ink 0.9s var(--ease-morph),
+    --alt 0.9s var(--ease-morph), --alt-ink 0.9s var(--ease-morph), --tint 0.9s var(--ease-morph);
 }
 
 :root[data-mood="electric"] {
@@ -31,6 +43,13 @@
   --soft: var(--periwinkle);
   --slider-label: var(--periwinkle);
   --slider-active: var(--lime);
+  --panel: var(--cream);
+  --panel-ink: var(--blue);
+  --band: var(--lime);
+  --band-ink: var(--blue);
+  --alt: var(--periwinkle-deep);
+  --alt-ink: var(--cream);
+  --tint: var(--blue);
 }
 :root[data-mood="core"] {
   --bg: var(--cream);
@@ -39,6 +58,13 @@
   --soft: #000000;
   --slider-label: #000000;
   --slider-active: var(--coral);
+  --panel: #ffffff;
+  --panel-ink: #000000;
+  --band: var(--coral);
+  --band-ink: var(--cream);
+  --alt: var(--coral-soft);
+  --alt-ink: #000000;
+  --tint: transparent;
 }
 :root[data-mood="calm"] {
   --bg: #f0eade;
@@ -47,6 +73,13 @@
   --soft: #000000;
   --slider-label: #000000;
   --slider-active: #000000;
+  --panel: #faf6ee;
+  --panel-ink: #000000;
+  --band: var(--sand);
+  --band-ink: #000000;
+  --alt: #e4dccb;
+  --alt-ink: #000000;
+  --tint: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

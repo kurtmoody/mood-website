@@ -1,0 +1,11 @@
+---
+import { CLIENTS, CLIENTS_TITLE } from "../../data/home";
+---
+<section class="sec clients" aria-labelledby="clients-title">
+  <h2 id="clients-title" class="clients-title" data-reveal="fade">{CLIENTS_TITLE}</h2>
+  <ul class="wrap logo-grid" role="list" data-stagger>
+    {CLIENTS.map((c) => (
+      <li data-stagger-item><img src={c.src} alt={c.name} width={c.w} height={c.h} style={`--w:${c.w}`} loading="lazy" decoding="async" /></li>
+    ))}
+  </ul>
+</section>
