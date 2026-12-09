@@ -4,6 +4,8 @@ order: 2
 featured: false
 draft: false
 services: [Brand guidelines, Web, Social, Campaigns]
+serviceType: ["Brand Development", "Social Media", "Web"]
+clientType: ["Financial & Business"]
 heading: "Misco: making a consultancy easy to understand online"
 metaTitle: Misco Website & Brand Guidelines | Mood Case Study
 metaDescription: A clearer website, brand guidelines and campaign work for Misco, the Malta-based consultancy.

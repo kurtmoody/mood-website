@@ -1,33 +1,97 @@
 ---
+/**
+ * Work: every case study and every project from the old site, filterable by Service type and
+ * Client type, the same groups as the old mood.mt/work/ page. Without JavaScript everything shows.
+ */
 import { Picture } from "astro:assets";
 import Site from "../../layouts/Site.astro";
 import PageHero from "../../components/page/PageHero.astro";
 import ClientsStrip from "../../components/page/ClientsStrip.astro";
 import Quotes from "../../components/page/Quotes.astro";
 import Cta from "../../components/page/Cta.astro";
-import { publishedWork } from "../../lib/content";
+import { workCards, SERVICE_TYPES, CLIENT_TYPES } from "../../lib/content";
 import "../../styles/pages.css";
-const projects = await publishedWork();
-// Service filters are added once there are six or more published projects.
+const cards = await workCards();
+const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-");
 ---
-<Site title="Our Work | Branding & Marketing Case Studies | Mood" description="Case studies from Mood, a branding and marketing agency in Malta: identities, websites, video and campaigns for local brands." current="work" class="pg">
-  <PageHero title="Selected work" accent={1} lead="We build brands people remember and campaigns that prove they worked, from the first idea to the last lead." />
-  <section class="sec wrap tight" aria-label="Projects">
-    <ul class="cards" data-stagger>
-      {projects.map((p) => (
-        <li data-stagger-item><a href={`/work/${p.id}/`}>
-          <div class="ph">
-            {p.data.cover
-              ? <Picture src={p.data.cover.src} alt={p.data.cover.alt} formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(max-width: 767px) 90vw, 45vw" loading="lazy" decoding="async" />
-              : <span class="none" aria-hidden="true"></span>}
-          </div>
-          <div class="meta"><h2 class="card-h">{p.data.client}</h2><span class="label">{p.data.services.slice(0, 4).join(" · ")}</span></div>
-          <p>{p.data.summary}</p>
-        </a></li>
+<Site title="Our Work | Branding & Marketing Case Studies | Mood" description="Brand identities, websites, social media, video and campaigns from Mood, a branding and marketing agency in Malta." current="work" class="pg">
+  <PageHero title="Our work" accent={1} lead="We build brands people remember and campaigns that prove they worked, from the first idea to the last lead." />
+
+  <section class="sec wrap tight" aria-labelledby="h-projects">
+    <h2 id="h-projects" class="visually-hidden">Projects</h2>
+    <div class="filters" data-filters>
+      <div class="filter-group" role="group" aria-labelledby="f-svc">
+        <span id="f-svc" class="label">Service type</span>
+        <div class="filter-opts">{SERVICE_TYPES.map((t) => <button type="button" data-filter="svc" data-value={slug(t)} aria-pressed="false">{t}</button>)}</div>
+      </div>
+      <div class="filter-group" role="group" aria-labelledby="f-cli">
+        <span id="f-cli" class="label">Client type</span>
+        <div class="filter-opts">{CLIENT_TYPES.map((t) => <button type="button" data-filter="cli" data-value={slug(t)} aria-pressed="false">{t}</button>)}</div>
+      </div>
+      <button type="button" class="filter-all" data-filter-all aria-pressed="true">All projects</button>
+      <p class="filter-count" role="status" aria-live="polite" data-filter-count>{cards.length} projects</p>
+    </div>
+
+    <ul class="cards work-cards" data-cards>
+      {cards.map((c) => (
+        <li data-svc={c.serviceType.map(slug).join(" ")} data-cli={c.clientType.map(slug).join(" ")} class:list={[{ "is-case": c.caseStudy }]}>
+          <a href={c.href}>
+            <div class="ph">
+              {c.cover
+                ? <Picture src={c.cover} alt={c.coverAlt} formats={["avif", "webp"]} widths={[400, 700, 1000]} sizes="(max-width: 767px) 90vw, 45vw" loading="lazy" decoding="async" />
+                : <span class="type-card" aria-hidden="true"><span>{c.client}</span></span>}
+            </div>
+            <div class="meta"><h3 class="card-h">{c.title}</h3><span class="label">{c.caseStudy ? "Case study · " : ""}{c.client}</span></div>
+            <p>{c.summary}</p>
+          </a>
+        </li>
       ))}
     </ul>
+    <p class="filter-empty" hidden data-filter-empty>No projects match both filters. <button type="button" class="link" data-filter-reset>Show all projects</button></p>
   </section>
   <ClientsStrip />
   <Quotes />
   <Cta />
 </Site>
+
+<script>
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  const root = document.querySelector<HTMLElement>("[data-filters]");
+  const items = [...document.querySelectorAll<HTMLElement>("[data-cards] > li")];
+  const count = document.querySelector<HTMLElement>("[data-filter-count]");
+  const empty = document.querySelector<HTMLElement>("[data-filter-empty]");
+  const all = root?.querySelector<HTMLButtonElement>("[data-filter-all]");
+  const state = { svc: "", cli: "" } as Record<"svc" | "cli", string>;
+  const params = new URLSearchParams(location.search);
+  state.svc = params.get("service") ?? "";
+  state.cli = params.get("client") ?? "";
+
+  function apply(push = true) {
+    let shown = 0;
+    for (const li of items) {
+      const ok = (!state.svc || li.dataset.svc!.split(" ").includes(state.svc)) && (!state.cli || li.dataset.cli!.split(" ").includes(state.cli));
+      li.hidden = !ok;
+      if (ok) shown++;
+    }
+    root?.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(state[b.dataset.filter as "svc" | "cli"] === b.dataset.value)));
+    all?.setAttribute("aria-pressed", String(!state.svc && !state.cli));
+    if (count) count.textContent = `${shown} ${shown === 1 ? "project" : "projects"}`;
+    if (empty) empty.hidden = shown > 0;
+    if (push) {
+      const u = new URL(location.href);
+      state.svc ? u.searchParams.set("service", state.svc) : u.searchParams.delete("service");
+      state.cli ? u.searchParams.set("client", state.cli) : u.searchParams.delete("client");
+      history.replaceState(null, "", u);
+    }
+    ScrollTrigger.refresh();
+  }
+  root?.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+    if (!b) return;
+    if (b.hasAttribute("data-filter-all")) { state.svc = ""; state.cli = ""; }
+    else { const k = b.dataset.filter as "svc" | "cli"; state[k] = state[k] === b.dataset.value ? "" : b.dataset.value!; }
+    apply();
+  });
+  document.querySelector("[data-filter-reset]")?.addEventListener("click", () => { state.svc = ""; state.cli = ""; apply(); });
+  if (state.svc || state.cli) apply(false);
+</script>

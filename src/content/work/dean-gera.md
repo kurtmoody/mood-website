@@ -4,6 +4,8 @@ order: 1
 featured: true
 draft: false
 services: [Brand strategy, Identity, Campaign, Video, Web]
+serviceType: ["Brand Development", "Web"]
+clientType: ["Personal Care"]
 heading: "Dean Gera: reframing a beauty brand for a new decade"
 metaTitle: Dean Gera Rebrand & Campaign | Mood Case Study
 metaDescription: How we reframed Dean Gera's salons, shop and academy with a warmer identity, a new website and the Unstoppable campaign.

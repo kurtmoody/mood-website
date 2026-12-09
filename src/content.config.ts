@@ -37,6 +37,9 @@ const work = defineCollection({
       featured: z.boolean().default(false),
       draft: z.boolean().default(true),
       services: z.array(z.string()).default([]),
+      /** filters on the Work page, same groups as the old site */
+      serviceType: z.array(z.string()).default([]),
+      clientType: z.array(z.string()).default([]),
       heading: z.string(),
       metaTitle: z.string(),
       metaDescription: z.string(),
@@ -49,4 +52,34 @@ const work = defineCollection({
     }),
 });
 
-export const collections = { services, work };
+/**
+ * Projects imported from the old WordPress site (mood.mt/work/<slug>/), one per old page, at the same
+ * address. Copy is verbatim; blocks keep the old page order (text, headings, images, videos, YouTube).
+ */
+const projects = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/projects" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      client: z.string(),
+      date: z.coerce.date(),
+      serviceType: z.array(z.string()).default([]),
+      clientType: z.array(z.string()).default([]),
+      tags: z.array(z.string()).default([]),
+      summary: z.string(),
+      cover: image().nullable().default(null),
+      coverAlt: z.string().default(""),
+      draft: z.boolean().default(false),
+      blocks: z.array(
+        z.discriminatedUnion("type", [
+          z.object({ type: z.literal("heading"), text: z.string() }),
+          z.object({ type: z.literal("text"), text: z.string() }),
+          z.object({ type: z.literal("image"), src: image(), alt: z.string() }),
+          z.object({ type: z.literal("video"), src: z.string(), poster: image(), loop: z.boolean(), title: z.string() }),
+          z.object({ type: z.literal("youtube"), id: z.string(), title: z.string() }),
+        ]),
+      ).default([]),
+    }),
+});
+
+export const collections = { services, work, projects };

@@ -1,0 +1,138 @@
+---
+/**
+ * A project imported from the old mood.mt/work. Same URL as before, so search rankings carry over.
+ * Blocks render in the order they had on the old page: headings, text, images, clips and films.
+ */
+import { Picture, getImage } from "astro:assets";
+import Site from "../../layouts/Site.astro";
+import PageHero from "../page/PageHero.astro";
+import Cta from "../page/Cta.astro";
+import type { Project } from "../../lib/content";
+
+interface Props { p: Project; next: Project }
+const { p, next } = Astro.props;
+const d = p.data;
+const year = d.date.getFullYear();
+const title = d.title.replace(/\s+/g, " ").trim();
+const origin = Astro.site!.origin;
+const url = `${origin}/work/${p.id}/`;
+const desc = d.summary.length > 158 ? d.summary.slice(0, 155).replace(/\s+\S*$/, "") + "…" : d.summary;
+
+// Video posters are plain <video poster> URLs, so they need a real file rather than a <Picture>.
+const posters = new Map<string, string>();
+for (const b of d.blocks) {
+  if (b.type === "video") posters.set(b.src, (await getImage({ src: b.poster, width: 1280, format: "webp" })).src);
+}
+const first = d.blocks.findIndex((b) => b.type === "image" || b.type === "video" || b.type === "youtube");
+const paras = (t: string) => t.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+
+const jsonLd = [
+  { "@type": "CreativeWork", name: title, description: desc, creator: { "@id": `${origin}/#org` }, url, dateCreated: d.date.toISOString().slice(0, 10), keywords: d.tags.join(", ") },
+  { "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Work", item: `${origin}/work/` },
+    { "@type": "ListItem", position: 2, name: title, item: url },
+  ] },
+];
+---
+<Site title={`${title} | Mood Work`} description={desc} current="work" class="pg" jsonLd={jsonLd}>
+  <PageHero variant="case" title={title} crumbs={[{ label: "Work", href: "/work/" }, { label: d.client }]}>
+    {d.tags.length > 0 && <ul class="tags" aria-label="Tags" data-reveal="fade">{d.tags.map((t) => <li>{t}</li>)}</ul>}
+  </PageHero>
+
+  <section class="wrap" aria-label="Project facts">
+    <ul class="grid facts f4" data-stagger>
+      <li data-stagger-item><span class="label">Client</span><p>{d.client}</p></li>
+      {d.serviceType.length > 0 && <li data-stagger-item><span class="label">Service</span><p>{d.serviceType.join(", ")}</p></li>}
+      {d.clientType.length > 0 && <li data-stagger-item><span class="label">Sector</span><p>{d.clientType.join(", ")}</p></li>}
+      <li data-stagger-item><span class="label">Year</span><p>{year}</p></li>
+    </ul>
+  </section>
+
+  <section class="sec wrap pj-body" aria-label="The project">
+    {d.blocks.map((b, i) => {
+      const eager = i === first;
+      if (b.type === "heading") return <h2 class="pj-h" data-reveal="fade">{b.text}</h2>;
+      if (b.type === "text") return <div class="pj-text" data-reveal="fade">{paras(b.text).map((s) => <p>{s}</p>)}</div>;
+      if (b.type === "image") return (
+        <figure class="pj-media" data-reveal="fade">
+          <Picture src={b.src} alt={b.alt} formats={["avif", "webp"]} widths={[640, 1024, 1600]} sizes="(max-width: 1440px) 92vw, 1260px"
+            loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : "auto"} decoding="async" />
+        </figure>
+      );
+      if (b.type === "video") return (
+        <figure class="pj-media pj-video" data-reveal="fade">
+          {b.loop ? (
+            <>
+              <video data-loop muted loop playsinline preload="none" poster={posters.get(b.src)} aria-label={b.title}><source src={b.src} type="video/mp4" /></video>
+              <button class="pj-play" type="button" aria-pressed="false" data-state="paused">Play</button>
+            </>
+          ) : (
+            <video controls playsinline preload="none" poster={posters.get(b.src)} aria-label={b.title}><source src={b.src} type="video/mp4" /></video>
+          )}
+        </figure>
+      );
+      if (b.type === "youtube") return (
+        <figure class="pj-media pj-yt">
+          <button type="button" data-yt={b.id} aria-label={`Play video: ${b.title}`}>
+            <img src={`https://i.ytimg.com/vi/${b.id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" width="480" height="360" />
+            <span class="pj-yt-btn" aria-hidden="true">Play</span>
+          </button>
+        </figure>
+      );
+    })}
+  </section>
+
+  {next.id !== p.id && (
+    <section class="sec next" aria-labelledby="h-next">
+      <div class="wrap grid">
+        <span class="label">Next project</span>
+        <h2 id="h-next" class="display" data-reveal="words"><a class="cover" href={`/work/${next.id}/`}>{next.data.client}</a></h2>
+        <div class="side">
+          <p>{next.data.title}</p>
+          <a class="link" href={`/work/${next.id}/`}>View project ↗</a>
+        </div>
+      </div>
+    </section>
+  )}
+  <Cta />
+</Site>
+
+<script>
+  // Looping clips: play only while on screen, never on their own under reduced motion; the button pauses or resumes.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const vids = [...document.querySelectorAll<HTMLVideoElement>("video[data-loop]")];
+  const btnFor = (v: HTMLVideoElement) => v.nextElementSibling as HTMLButtonElement;
+  const sync = (v: HTMLVideoElement) => {
+    const b = btnFor(v);
+    const playing = !v.paused;
+    b.textContent = playing ? "Pause" : "Play";
+    b.setAttribute("aria-pressed", String(playing));
+    b.dataset.state = playing ? "playing" : "paused";
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target as HTMLVideoElement;
+    if (v.dataset.user === "paused") return;
+    if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+  }), { threshold: 0.25 });
+  vids.forEach((v) => {
+    v.addEventListener("play", () => sync(v));
+    v.addEventListener("pause", () => sync(v));
+    btnFor(v).addEventListener("click", () => {
+      if (v.paused) { v.dataset.user = "playing"; v.play().catch(() => {}); }
+      else { v.dataset.user = "paused"; v.pause(); }
+    });
+    if (reduce) v.dataset.user = "paused";
+    io.observe(v);
+  });
+
+  // YouTube: nothing loads from YouTube (no cookies) until the visitor asks for the film.
+  document.querySelectorAll<HTMLButtonElement>("button[data-yt]").forEach((b) => b.addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+    f.title = b.getAttribute("aria-label")!.replace(/^Play video: /, "");
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    b.replaceWith(f);
+    f.focus();
+  }));
+</script>

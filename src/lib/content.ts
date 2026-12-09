@@ -48,3 +48,40 @@ export function accentSplit(text: string, words = 2): [string, string] {
   if (parts.length <= words) return ["", text];
   return [parts.slice(0, -words).join(" ") + " ", parts.slice(-words).join(" ")];
 }
+
+/* ---------- projects imported from the old site ---------- */
+export type Project = CollectionEntry<"projects">;
+
+export async function allProjects(): Promise<Project[]> {
+  const all = await getCollection("projects", (p) => !p.data.draft);
+  return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** Filter groups on the Work page, in the old site's order. */
+export const SERVICE_TYPES = ["Brand Development", "Social Media", "Web"];
+export const CLIENT_TYPES = ["Personal Care", "Home & Leisure", "Financial & Business", "Food & Beverages"];
+
+export interface WorkCard {
+  href: string;
+  title: string;
+  client: string;
+  summary: string;
+  cover: ImageMetadata | null;
+  coverAlt: string;
+  serviceType: string[];
+  clientType: string[];
+  caseStudy: boolean;
+}
+
+/** Everything on the Work page: the written-up case studies first, then every project, newest first. */
+export async function workCards(): Promise<WorkCard[]> {
+  const cases = (await publishedWork()).map((w) => ({
+    href: `/work/${w.id}/`, title: headline(w), client: w.data.client, summary: w.data.summary,
+    cover: w.data.cover?.src ?? null, coverAlt: w.data.cover?.alt ?? "", serviceType: w.data.serviceType, clientType: w.data.clientType, caseStudy: true,
+  }));
+  const projects = (await allProjects()).map((p) => ({
+    href: `/work/${p.id}/`, title: p.data.title, client: p.data.client, summary: p.data.summary,
+    cover: p.data.cover, coverAlt: p.data.coverAlt, serviceType: p.data.serviceType, clientType: p.data.clientType, caseStudy: false,
+  }));
+  return [...cases, ...projects];
+}

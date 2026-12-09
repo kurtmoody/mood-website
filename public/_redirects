@@ -1,4 +1,5 @@
 # Old WordPress URLs on mood.mt -> new site. Generated from the October 2026 audit.
+# Old /work/<slug>/ project pages are served as pages at the same address, so they have no rule here.
 # 301 = moved permanently. Removed URLs (spam, test pages, archives) are NOT here; in the earlier
 # build they returned 410 Gone from a Pages Function, which is not ported yet (they 404 for now).
 # NOTE: 54 rules below point to /insights/, which only exists once there are 3+ articles.
@@ -21,68 +22,6 @@
 /job/account-manager/  /careers/  301
 /job/junior-designer  /careers/  301
 /job/junior-designer/  /careers/  301
-/work/deangerashop  /work/dean-gera/  301
-/work/deangerashop/  /work/dean-gera/  301
-/work/deangera-broswhobraid-campaign  /work/dean-gera/  301
-/work/deangera-broswhobraid-campaign/  /work/dean-gera/  301
-/work/deangerasalons  /work/dean-gera/  301
-/work/deangerasalons/  /work/dean-gera/  301
-/work/deangera-they-campaign  /work/dean-gera/  301
-/work/deangera-they-campaign/  /work/dean-gera/  301
-/work/reframing-the-brand-for-dean-gera  /work/dean-gera/  301
-/work/reframing-the-brand-for-dean-gera/  /work/dean-gera/  301
-/work/unstoppable-for-dean-gera-salons  /work/dean-gera/  301
-/work/unstoppable-for-dean-gera-salons/  /work/dean-gera/  301
-/work/gift-boxes-for-any-occasion-for-dean-gera-shop  /work/dean-gera/  301
-/work/gift-boxes-for-any-occasion-for-dean-gera-shop/  /work/dean-gera/  301
-/work/spendforsunflowers-initiative-for-dean-gera-shop  /work/dean-gera/  301
-/work/spendforsunflowers-initiative-for-dean-gera-shop/  /work/dean-gera/  301
-/work/unifying-excellence-dean-gera-groups-seamless-digital-destination  /work/dean-gera/  301
-/work/unifying-excellence-dean-gera-groups-seamless-digital-destination/  /work/dean-gera/  301
-/work/revitalising-dean-gera-shop-a-holistic-brand-transformation-across-e-commerce-and-social-media  /work/dean-gera/  301
-/work/revitalising-dean-gera-shop-a-holistic-brand-transformation-across-e-commerce-and-social-media/  /work/dean-gera/  301
-/work/misco-hr-campaign  /work/misco/  301
-/work/misco-hr-campaign/  /work/misco/  301
-/work/misco-website  /work/misco/  301
-/work/misco-website/  /work/misco/  301
-/work/misco-socialmedia  /work/misco/  301
-/work/misco-socialmedia/  /work/misco/  301
-/work/josies-cashback-campaign  /work/  301
-/work/josies-cashback-campaign/  /work/  301
-/work/nmgroup-website  /work/  301
-/work/nmgroup-website/  /work/  301
-/work/nmgroup-socialmedia  /work/  301
-/work/nmgroup-socialmedia/  /work/  301
-/work/gdn  /work/  301
-/work/gdn/  /work/  301
-/work/cultrhea  /work/  301
-/work/cultrhea/  /work/  301
-/work/nmgroup-rebrand  /work/  301
-/work/nmgroup-rebrand/  /work/  301
-/work/building-foundations-for-propjeta-malta  /work/  301
-/work/building-foundations-for-propjeta-malta/  /work/  301
-/work/ssl-tvc  /work/  301
-/work/ssl-tvc/  /work/  301
-/work/staying-ahead-of-the-game-for-solar-solutions  /work/  301
-/work/staying-ahead-of-the-game-for-solar-solutions/  /work/  301
-/work/highlighting-affordable-excellence-through-a-jingle  /work/  301
-/work/highlighting-affordable-excellence-through-a-jingle/  /work/  301
-/work/coffee-fellows-launch-event  /work/  301
-/work/coffee-fellows-launch-event/  /work/  301
-/work/creating-an-elegant-brand-for-gg-polo  /work/  301
-/work/creating-an-elegant-brand-for-gg-polo/  /work/  301
-/work/josies-social-media-presence  /work/  301
-/work/josies-social-media-presence/  /work/  301
-/work/tying-it-all-together-for-stable-view-farm  /work/  301
-/work/tying-it-all-together-for-stable-view-farm/  /work/  301
-/work/cult-rhea-launch-event  /work/  301
-/work/cult-rhea-launch-event/  /work/  301
-/work/malta-budget-insights-for-nm-group  /work/  301
-/work/malta-budget-insights-for-nm-group/  /work/  301
-/work/keeping-it-christmassy-for-josies-bathrooms  /work/  301
-/work/keeping-it-christmassy-for-josies-bathrooms/  /work/  301
-/work/flexi-pay-revolution-josies-bathrooms-game-changing-campaign  /work/  301
-/work/flexi-pay-revolution-josies-bathrooms-game-changing-campaign/  /work/  301
 /avoiding-the-panic-creating-a-yearly-social-media-calendar  /insights/  301
 /avoiding-the-panic-creating-a-yearly-social-media-calendar/  /insights/  301
 /the-art-of-branding-building-a-memorable-identity-2  /insights/  301
@@ -135,3 +74,21 @@
 /social-media-for-your-business-everything-you-need-to-know/  /insights/  301
 /its-time-to-boost-your-business-marketing-tips-for-smes  /insights/  301
 /its-time-to-boost-your-business-marketing-tips-for-smes/  /insights/  301
+
+# Old work filter archives -> the Work page with the same filter switched on.
+/service-type/brand-development  /work/?service=brand-development  301
+/service-type/brand-development/  /work/?service=brand-development  301
+/service-type/social-media  /work/?service=social-media  301
+/service-type/social-media/  /work/?service=social-media  301
+/service-type/web  /work/?service=web  301
+/service-type/web/  /work/?service=web  301
+/client-type/financial-business  /work/?client=financial-and-business  301
+/client-type/financial-business/  /work/?client=financial-and-business  301
+/client-type/food-beverages  /work/?client=food-and-beverages  301
+/client-type/food-beverages/  /work/?client=food-and-beverages  301
+/client-type/home-leisure  /work/?client=home-and-leisure  301
+/client-type/home-leisure/  /work/?client=home-and-leisure  301
+/client-type/personal-care  /work/?client=personal-care  301
+/client-type/personal-care/  /work/?client=personal-care  301
+/client-type/medical  /work/  301
+/client-type/medical/  /work/  301
