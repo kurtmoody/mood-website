@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mood coming soon motion</title>
+<meta name="claude:search" content="Animated prototype of a coming-soon landing page in three moods: Electric (neon photo hands reaching to touch under a blue sky), Core (flat black cartoon hands with a coral logo) and Calm (a drifting mesh gradient over a feather photo). The page can cycle between moods with a circular wipe, or pin one, replay it and preview the reduced-motion version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:ital@1&family=Inter+Tight:wght@300;400;500&family=Roboto+Condensed:wght@500&display=swap">
+<style>
+/* VOICE: a studio teaser, confident and playful, one idea per mood
+   IDEA: the Figma "coming soon" page; the mood literally shifts between three art directions
+   PICTURE: each frame rebuilt 1:1 at 1440x900, then set in motion
+   COLOUR and TYPE: straight from Figma; Suisse/Akzidenz swapped for licensed-free stand-ins
+   LAYOUT: a 1440x900 stage scaled to the viewport, art bleeding to every edge */
+:root{--s:1;--sans:"Inter Tight","Suisse Intl",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#111}
+body{font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.scene{position:fixed;inset:0;overflow:hidden;visibility:hidden}
+.scene.on{visibility:visible}
+.stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--s))}
+.abs{position:absolute}
+.L{position:absolute;width:1005px;height:228px;overflow:visible}
+.ln{position:absolute;left:0;right:0;margin:0;text-align:center;white-space:nowrap}
+.mask{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em}
+.mask>span{display:inline-block;will-change:transform}
+
+/* Electric */
+#electric{background:#3155ff}
+#electric .L path{fill:#f2f0eb}
+.hand{position:absolute;height:483px}
+.hand .bob,.hand .par{position:absolute;inset:0}
+.hand img{position:absolute;top:0;height:483px;display:block;user-select:none;-webkit-user-drag:none}
+.ext{position:absolute;top:0;height:483px;width:1400px;background-size:100% 100%}
+#hb{left:0;top:224px;width:732px}#hb img{left:0}#hb .ext{right:100%;background-image:url(assets/ext-blue.png)}
+#hl{left:744px;top:228px;width:696px}#hl img{left:0}#hl .ext{left:100%;background-image:url(assets/ext-lime.png)}
+#glow{left:739px;top:396px;width:0;height:0}
+#glow i{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0,#f4ffb0 8%,rgba(206,255,0,.55) 22%,rgba(206,255,0,0) 62%);mix-blend-mode:screen}
+#e-head{top:669px;font:500 64px/100px "Roboto Condensed","Akzidenz-Grotesk Pro",sans-serif;text-transform:uppercase;color:#ceff00;letter-spacing:.005em}
+#e-sub{top:779px;font:500 16px/21px var(--sans);text-transform:uppercase;color:#f2f0eb}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.12;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Core */
+#core{background:#f2f0eb}
+#core .L path{fill:#ff5353}
+.vh{position:absolute;overflow:visible}
+#c-head{top:682px;font:500 60px/74px var(--sans);color:#000;letter-spacing:-.01em}
+#c-sub{top:782px;font:400 16px/16px var(--sans);color:#000}
+
+/* Calm */
+#calm{background:#f0eade}
+#calm canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#calm .L path{fill:#f2f0eb}
+#k-head{top:679px;font:300 60px/74px var(--sans);color:#000;letter-spacing:-.01em}
+#k-head .it{font:italic 400 80px/74px "Baskervville",Baskerville,serif;letter-spacing:-.02em}
+#k-sub{top:786px;font:300 12px/16px var(--sans);color:#000;text-transform:uppercase;letter-spacing:.22em}
+
+/* Controls */
+.bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;
+  padding:5px;border-radius:999px;background:rgba(17,17,17,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
+.bar button{font:500 13px/1 var(--sans);color:#f2f0eb;background:none;border:0;border-radius:999px;padding:0 14px;height:36px;cursor:pointer}
+.bar button[aria-pressed=true]{background:#f2f0eb;color:#111}
+.bar button:focus-visible{outline:2px solid #ceff00;outline-offset:2px}
+.bar .sep{width:1px;background:rgba(242,240,235,.25);margin:8px 2px}
+#info{position:fixed;right:14px;top:14px;z-index:21;width:min(380px,calc(100vw - 28px));max-height:calc(100vh - 100px);overflow:auto;
+  background:rgba(17,17,17,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f0eb;border-radius:16px;padding:18px 20px;font-size:14px;line-height:1.5;display:none}
+#info.open{display:block}
+#info h2{font-size:16px;margin:0 0 6px}#info h3{font-size:14px;margin:14px 0 2px;color:#ceff00}#info p{margin:0 0 6px;color:#d9d6cf}
+@media(max-width:600px){.bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.bar button{flex:none;padding:0 11px;font-size:12px;height:36px}.bar .sep{display:none}}
+</style>
+</head>
+<body>
+
+<section class="scene" id="electric" aria-label="Electric mood">
+  <div class="stage">
+    <svg class="L" data-i="0" viewBox="0 0 1005 228" style="left:218px;top:179px"><path/></svg>
+    <div class="hand" id="hl"><div class="par"><div class="bob"><div class="ext"></div><img src="assets/hand-lime.webp" width="696" height="483" alt=""></div></div></div>
+    <svg class="L" data-i="1" viewBox="0 0 1005 228" style="left:218px;top:179px"><path/></svg>
+    <div class="hand" id="hb"><div class="par"><div class="bob"><div class="ext"></div><img src="assets/hand-blue.webp" width="732" height="483" alt=""></div></div></div>
+    <svg class="L" data-i="2" viewBox="0 0 1005 228" style="left:218px;top:179px"><path/></svg>
+    <svg class="L" data-i="3" viewBox="0 0 1005 228" style="left:218px;top:179px"><path/></svg>
+    <div class="abs" id="glow"><i></i></div>
+    <h1 class="ln" id="e-head" data-split="chars">the mood is shifting</h1>
+    <p class="ln" id="e-sub" style="margin:0">watch this space</p>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<section class="scene" id="core" aria-label="Core mood">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="stage">
+    <svg class="vh" id="hr" viewBox="0 0 883 376" style="left:854px;top:253px;width:883px;height:376px"><g class="sway"><rect x="880" y="-40" width="2400" height="350" fill="#000"/><path filter="url(#boil)" fill="#000" d="M720.412 46.2922L592.204 88.8895C562.198 99.0758 531.282 104.632 498.548 104.632H403.983C367.612 104.632 334.878 112.966 303.962 129.635L224.855 172.232C200.304 185.196 173.026 193.531 145.747 197.235L28.5775 208.347C9.48262 211.125 -2.33802 223.164 0.389818 238.906C3.11766 254.649 19.4847 266.687 44.9446 271.317L62.2936 273.336C73.1413 274.604 82.0068 282.735 84.38 293.588L84.4891 294.088L95.4005 332.055C99.9469 347.798 113.586 357.058 129.044 352.428C143.592 347.798 152.685 331.129 147.229 314.461L144.474 305.812C142.838 300.681 151.167 297.227 158.35 295.246C163.787 293.745 169.47 296.635 171.625 301.932C173.78 307.228 176.354 313.924 177.581 318.545L186.674 354.66C190.311 369.476 203.041 378.736 217.59 375.032C232.138 371.328 241.231 355.586 236.684 339.843L227.592 304.654C224.864 293.542 230.32 284.281 240.322 281.503C250.324 278.725 258.507 284.281 262.144 296.32L273.056 334.287C277.602 350.029 291.241 359.29 306.699 354.66C321.248 350.029 330.34 333.361 324.885 316.692L313.064 279.651C311.955 276.271 311.345 273.012 311.209 269.928C310.782 260.344 315.028 252.593 323.975 249.092C335.796 244.462 345.798 250.018 351.254 264.835L355.373 276.207L363.984 300.024C369.439 314.84 383.651 322.147 398.536 317.618C422.869 310.21 404.329 273.364 402.073 259.251C413.84 260.418 426.569 265.14 440.563 269.539C462.668 276.484 486.309 276.512 508.414 269.567L567.663 250.954C606.762 238.915 644.042 238.915 689.506 251.88L882.273 305.589V0L720.422 46.3014H720.412V46.2922Z"/></g></svg>
+    <svg class="L" data-i="0" viewBox="0 0 1005 228" style="left:218px;top:189px"><path/></svg>
+    <svg class="L" data-i="1" viewBox="0 0 1005 228" style="left:218px;top:189px"><path/></svg>
+    <svg class="L" data-i="2" viewBox="0 0 1005 228" style="left:218px;top:189px"><path/></svg>
+    <svg class="L" data-i="3" viewBox="0 0 1005 228" style="left:218px;top:189px"><path/></svg>
+    <h1 class="ln" id="c-head" data-split="words">The mood is shifting</h1>
+    <svg class="vh" id="hlft" viewBox="-144 0 772 272" style="left:-144px;top:375.5px;width:772px;height:272px"><g class="sway"><rect x="-2600" y="188.5" width="2462" height="47.5" fill="#000"/><path filter="url(#boil)" fill="#000" d="M-143.864 187.724C-143.864 187.724 11.3324 80.3788 34.3917 64.5622C72.5815 38.6334 103.497 31.2252 138.959 46.9677L242.617 91.417C279.897 107.16 315.359 113.642 350.821 105.307C383.555 97.8992 412.652 80.3047 433.566 63.6362C463.808 39.5317 497.043 17.5385 534.651 7.75036C551.936 3.24986 617.932 -12.8538 626.897 21.1963C632.88 43.9303 586.325 73.8225 563.593 84.9348L526.312 102.529C510.855 109.938 503.58 123.828 508.127 137.718L530.859 209.949C537.224 230.321 526.312 248.842 509.036 250.694C491.76 252.546 479.939 239.582 474.483 222.913L452.661 156.239C448.114 142.349 438.112 136.792 426.292 142.349C415.38 147.905 410.834 159.017 414.471 173.834L429.019 231.247C433.566 248.842 422.654 265.51 406.287 267.362C389.011 269.214 377.19 257.176 373.553 240.508L359.914 184.02C357.186 171.981 349.003 167.351 338.091 171.055C328.999 173.834 324.452 183.094 327.18 194.206L338.091 236.803C342.638 253.472 331.726 269.214 316.269 271.067C300.811 272.919 288.99 261.806 285.353 246.99C285.353 246.99 273.551 197.04 273.532 196.984C265.376 162.49 243.235 138.644 215.275 121.411C184.459 102.409 142.078 81.2307 100.487 81.2307C49.3676 81.2307 -144 236.581 -144 236.581L-143.855 187.724H-143.864Z"/></g></svg>
+    <p class="ln" id="c-sub" style="margin:0" data-split="words">Watch this space.</p>
+  </div>
+</section>
+
+<section class="scene" id="calm" aria-label="Calm mood">
+  <canvas id="mesh"></canvas>
+  <div class="stage">
+    <svg class="L" data-i="0" viewBox="0 0 1005 228" style="left:218px;top:243px"><path/></svg>
+    <svg class="L" data-i="1" viewBox="0 0 1005 228" style="left:218px;top:243px"><path/></svg>
+    <svg class="L" data-i="2" viewBox="0 0 1005 228" style="left:218px;top:243px"><path/></svg>
+    <svg class="L" data-i="3" viewBox="0 0 1005 228" style="left:218px;top:243px"><path/></svg>
+    <h1 class="ln" id="k-head"><span class="mask"><span>The</span></span> <span class="mask"><span class="it">mood</span></span> <span class="mask"><span>is</span></span> <span class="mask"><span>shifting.</span></span></h1>
+    <p class="ln" id="k-sub" style="margin:0">watch this space</p>
+  </div>
+</section>
+
+<nav class="bar" aria-label="Prototype controls">
+  <button data-go="shift" aria-pressed="true">Shift</button>
+  <button data-go="electric" aria-pressed="false">Electric</button>
+  <button data-go="core" aria-pressed="false">Core</button>
+  <button data-go="calm" aria-pressed="false">Calm</button>
+  <span class="sep"></span>
+  <button id="replay">Replay</button>
+  <button id="rm" aria-pressed="false">Reduced motion</button>
+  <button id="ib" aria-expanded="false" aria-controls="info">Notes</button>
+</nav>
+
+<aside id="info" aria-label="Prototype notes">
+  <h2>What you're looking at</h2>
+  <p>The Figma frames are static, with no motion spec, so every movement here is my interpretation. Layout, colours, layering and artwork come straight from the file.</p>
+  <h3>Electric</h3>
+  <p>Hands sweep in and stop a breath apart, then drift so they almost touch. A glow builds in the gap. Logo letters flicker on like neon. The hands weave through the logo exactly as layered in Figma.</p>
+  <h3>Core</h3>
+  <p>Letters drop and squash on landing, the flat hands spring in, and a hand-drawn "line boil" keeps them alive. The two o's blink now and then.</p>
+  <h3>Calm</h3>
+  <p>The Figma mesh gradient is rebuilt in WebGL from its 16 colour points, with the same colour blend over the feather photo, and drifts slowly. Type resolves out of a blur.</p>
+  <h3>Shift</h3>
+  <p>Cycles the three moods with a circular wipe: the mood is literally shifting. Move the pointer for parallax.</p>
+  <p>Fonts are stand-ins: Suisse Intl (trial) and Akzidenz-Grotesk need web licences before launch.</p>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+{
+const LOGO=["M285.236 105.965C282.761 91.8674 280.501 86.5104 275.262 77.5821C269.217 67.293 260.322 59.128 249.491 52.979C238.66 46.83 226.858 44.13 213.645 43.9715C199.986 43.8059 186.535 46.902 175.726 54.9807C166.298 62.0225 157.008 72.3908 150.408 87.8065C147.026 95.7051 143.327 104.345 134.036 126.277C121.86 155.035 107.488 183.85 104.768 188.062C103.818 189.538 102.918 191.065 101.472 192.058C100.335 192.843 98.4707 193.434 96.7292 193.513C89.8852 193.83 84.8476 189.135 85.9487 182.367C86.1718 180.992 86.6612 179.71 87.496 178.659C88.266 177.406 89.4175 176.405 90.1011 175.599C92.1594 173.165 99.9245 164.179 108.819 153.228C124.371 134.075 142.938 111.351 133.497 86.424C129.114 74.8533 124.342 70.1947 115.217 62.6201C104.811 53.9942 86.2294 49.0837 71.6563 49.5373C14.0261 51.3374 0 97.858 0.359829 120.963L0 227.339H33.5864L34.083 121.381C34.083 113.893 36.8249 107.168 40.2289 101.681C43.5969 96.2379 54.0103 84.2784 73.4986 83.7743C88.4387 83.3927 103.3 91.4426 100.392 107.974C99.3128 114.094 91.7204 122.447 81.6811 135.205C73.1028 146.107 70.4473 147.669 60.4009 160.097C50.2465 172.654 49.9586 188.631 54.9315 199.993C59.0839 209.476 66.4388 219.434 79.3207 224.495C101.529 233.222 124.918 221.068 136.548 200.533C141.729 191.389 174.042 114.397 175.776 110.012C180.253 98.7364 187.507 79.1446 213.969 78.0358C232.565 77.2581 248.786 91.2338 251.679 109.803C253.111 118.998 252.478 227.361 252.478 227.361L285.949 227.339L285.848 124.297C285.848 118.638 286.359 112.41 285.229 105.951L285.236 105.965Z",
+"M433.867 43.9719C446.274 43.9719 458.163 46.3623 469.519 51.1361C480.494 55.8162 490.231 62.3612 498.73 70.7639C507.128 79.2673 513.67 89.0092 518.348 99.9895C523.119 111.359 525.508 123.246 525.508 135.659C525.508 148.073 523.119 159.967 518.348 171.329C513.67 182.317 507.128 192.059 498.73 200.555C490.231 208.958 480.494 215.503 469.519 220.183C458.156 224.956 446.274 227.347 433.867 227.347C421.46 227.347 409.572 224.956 398.215 220.183C387.233 215.503 377.497 208.965 369.005 200.555C360.606 192.051 354.064 182.31 349.387 171.329C344.615 159.967 342.226 148.073 342.226 135.659C342.226 123.246 344.615 111.351 349.387 99.9895C354.064 89.0092 360.606 79.2673 369.005 70.7639C377.497 62.3612 387.233 55.8162 398.215 51.1361C409.572 46.3623 421.46 43.9719 433.867 43.9719ZM376.59 135.659C376.59 143.392 378.065 150.845 381.03 158.009C383.988 164.791 388.09 170.854 393.343 176.204C398.59 181.46 404.656 185.564 411.529 188.523C418.596 191.483 426.037 192.966 433.867 192.966C441.697 192.966 449.045 191.49 456.205 188.523C462.985 185.564 469.044 181.453 474.391 176.204C479.637 170.854 483.696 164.791 486.561 158.009C489.612 150.845 491.145 143.392 491.145 135.659C491.145 127.926 489.619 120.474 486.561 113.31C483.696 106.434 479.637 100.371 474.391 95.115C469.044 89.866 462.985 85.7547 456.205 82.7954C449.045 79.8361 441.596 78.3529 433.867 78.3529C426.138 78.3529 418.596 79.8361 411.529 82.7954C404.656 85.7547 398.597 89.866 393.343 95.115C388.09 100.371 383.988 106.434 381.03 113.31C378.072 120.474 376.59 127.926 376.59 135.659Z",
+"M673.405 43.9719C685.812 43.9719 697.701 46.3623 709.057 51.1361C720.032 55.8162 729.769 62.3612 738.268 70.7639C746.666 79.2673 753.208 89.0092 757.886 99.9895C762.657 111.359 765.046 123.246 765.046 135.659C765.046 148.073 762.657 159.967 757.886 171.329C753.208 182.317 746.666 192.059 738.268 200.555C729.769 208.958 720.032 215.503 709.057 220.183C697.694 224.956 685.812 227.347 673.405 227.347C660.998 227.347 649.11 224.956 637.746 220.183C626.764 215.503 617.027 208.965 608.535 200.555C600.137 192.051 593.595 182.31 588.917 171.329C584.146 159.967 581.757 148.073 581.757 135.659C581.757 123.246 584.146 111.351 588.917 99.9895C593.595 89.0092 600.137 79.2673 608.535 70.7639C617.027 62.3612 626.764 55.8162 637.746 51.1361C649.11 46.3623 660.991 43.9719 673.405 43.9719ZM616.128 135.659C616.128 143.392 617.603 150.845 620.568 158.009C623.526 164.791 627.628 170.854 632.881 176.204C638.128 181.46 644.194 185.564 651.067 188.523C658.134 191.483 665.575 192.966 673.405 192.966C681.235 192.966 688.583 191.49 695.743 188.523C702.523 185.564 708.582 181.453 713.929 176.204C719.175 170.854 723.234 164.791 726.099 158.009C729.15 150.845 730.683 143.392 730.683 135.659C730.683 127.926 729.157 120.474 726.099 113.31C723.234 106.434 719.175 100.371 713.929 95.115C708.582 89.866 702.523 85.7547 695.743 82.7954C688.583 79.8361 681.142 78.3529 673.405 78.3529C665.669 78.3529 658.134 79.8361 651.067 82.7954C644.194 85.7547 638.135 89.866 632.881 95.115C627.628 100.371 623.526 106.434 620.568 113.31C617.61 120.474 616.128 127.926 616.128 135.659Z",
+"M1004.65 0V135.724C1004.65 148.13 1002.26 160.018 997.496 171.372C992.818 182.353 986.284 192.087 977.893 200.576C969.401 208.979 959.671 215.517 948.703 220.19C937.347 224.964 925.473 227.347 913.073 227.347C900.673 227.347 888.792 224.964 877.443 220.19C866.475 215.517 856.738 208.979 848.253 200.576C839.855 192.08 833.321 182.345 828.65 171.372C823.879 160.018 821.497 148.13 821.497 135.724C821.497 123.318 823.879 111.438 828.65 100.076C833.321 89.1027 839.855 79.368 848.253 70.8717C856.745 62.4763 866.475 55.9385 877.443 51.2583C888.792 46.4846 900.673 44.1013 913.073 44.1013C923.753 44.1013 934.058 45.8654 943.982 49.4007C953.518 52.8352 962.298 57.7529 970.315 64.1467V21.2262C970.315 9.50428 979.814 0 991.53 0H1004.66H1004.65ZM913.073 192.995C920.802 192.995 928.243 191.519 935.397 188.559C942.169 185.6 948.228 181.496 953.568 176.247C958.814 170.904 962.866 164.842 965.73 158.066C968.782 150.909 970.307 143.464 970.307 135.731C970.307 127.998 968.782 120.553 965.73 113.396C962.866 106.621 958.814 100.558 953.568 95.2157C948.221 89.9667 942.169 85.8626 935.397 82.9033C928.243 79.944 920.802 78.4608 913.073 78.4608C905.344 78.4608 897.809 79.944 890.749 82.9033C883.876 85.8626 877.824 89.9667 872.578 95.2157C867.332 100.558 863.23 106.621 860.272 113.396C857.314 120.553 855.839 127.998 855.839 135.731C855.839 143.464 857.314 150.909 860.272 158.066C863.23 164.842 867.332 170.904 872.578 176.247C877.824 181.496 883.884 185.6 890.749 188.559C897.809 191.519 905.25 192.995 913.073 192.995Z"];
+document.querySelectorAll('.L').forEach(s=>s.querySelector('path').setAttribute('d',LOGO[+s.dataset.i]));
+
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+// split headings into masked chars/words
+$$('[data-split]').forEach(el=>{
+  const t=el.textContent, mode=el.dataset.split;
+  el.setAttribute('aria-label',t);
+  const parts=mode==='chars'?[...t]:t.split(' ');
+  el.innerHTML=parts.map(p=>p===' '?' ':`<span class="mask" aria-hidden="true"><span>${p.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span></span>`).join(mode==='chars'?'':' ');
+});
+
+const sysReduce=matchMedia('(prefers-reduced-motion: reduce)');
+let reduce=sysReduce.matches;
+function fit(){
+  const w=innerWidth,h=innerHeight;
+  const s=Math.min(Math.max(w/1440,h/900),w/1100,h/820);
+  document.documentElement.style.setProperty('--s',s.toFixed(4));
+}
+addEventListener('resize',fit);fit();
+
+// pointer, normalised -1..1
+const ptr={x:0,y:0};
+addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=e.clientY/innerHeight*2-1;for(const s of Object.values(S))s.ptr&&s.active&&s.ptr()});
+
+/* ---------- Electric ---------- */
+const E=(()=>{
+  const el=$('#electric'), L=$$('.L path',el), hb=$('#hb',el), hl=$('#hl',el), glow=$('#glow i',el);
+  const chars=$$('#e-head .mask>span',el), sub=$('#e-sub',el);
+  const qb={x:gsap.quickTo($('.par',hb),'x',{duration:1,ease:'power3'}),y:gsap.quickTo($('.par',hb),'y',{duration:1,ease:'power3'})};
+  const ql={x:gsap.quickTo($('.par',hl),'x',{duration:1.2,ease:'power3'}),y:gsap.quickTo($('.par',hl),'y',{duration:1.2,ease:'power3'})};
+  let idle=[];
+  const o={el,active:false,
+    reset(){gsap.set(L,{opacity:0});gsap.set(hb,{x:-1000});gsap.set(hl,{x:1000});gsap.set(chars,{yPercent:110});gsap.set(sub,{opacity:0,letterSpacing:'.45em'});gsap.set(glow,{opacity:0,scale:.4});gsap.set($$('.bob,.par',el),{x:0,y:0})},
+    intro(){const tl=gsap.timeline();
+      tl.to(hb,{x:0,duration:2,ease:'expo.out'},.1).to(hl,{x:0,duration:2,ease:'expo.out'},.25);
+      [2,0,3,1].forEach((i,k)=>tl.to(L[i],{keyframes:{opacity:[0,1,.1,.9,.25,1],easeEach:'steps(1)'},duration:.55},.55+k*.13));
+      tl.to(chars,{yPercent:0,duration:.9,ease:'power4.out',stagger:.022},1.05)
+        .to(sub,{opacity:1,letterSpacing:'0em',duration:1.4,ease:'power3.out'},1.5)
+        .to(glow,{opacity:.85,scale:1,duration:1.2,ease:'power2.out'},1.7);
+      return tl},
+    start(){idle=[
+      gsap.to($('.bob',hb),{x:9,y:-9,duration:3.1,ease:'sine.inOut',yoyo:true,repeat:-1}),
+      gsap.to($('.bob',hl),{x:-9,y:7,duration:3.1,ease:'sine.inOut',yoyo:true,repeat:-1}),
+      gsap.to(glow,{scale:1.35,opacity:1,duration:3.1,ease:'sine.inOut',yoyo:true,repeat:-1}),
+      gsap.to(glow,{keyframes:{opacity:[1,.55,1,.8,1]},duration:.35,ease:'none',repeat:-1,repeatDelay:2.4,delay:1.2})
+    ]},
+    stop(){idle.forEach(t=>t.kill());idle=[]},
+    ptr(){qb.x(ptr.x*14);qb.y(ptr.y*8);ql.x(ptr.x*10);ql.y(ptr.y*-6)},
+    exit(){o.stop();return gsap.timeline().to(hb,{x:-1000,duration:.8,ease:'power3.in'},0).to(hl,{x:1000,duration:.8,ease:'power3.in'},0)
+      .to(L,{opacity:0,duration:.3,stagger:.05},0).to([sub,glow],{opacity:0,duration:.3},0).to(chars,{yPercent:-110,duration:.4,ease:'power2.in',stagger:.01},0)}
+  };return o})();
+
+/* ---------- Core ---------- */
+const C=(()=>{
+  const el=$('#core'), L=$$('.L path',el), hr=$('#hr',el), hlf=$('#hlft',el), turb=$('#boilT');
+  const words=$$('#c-head .mask>span',el), sub=$$('#c-sub .mask>span',el);
+  let idle=[],seedTimer=null;
+  const o={el,active:false,
+    reset(){gsap.set(L,{y:-520,scaleX:1,scaleY:1,transformOrigin:'50% 100%'});gsap.set(hlf,{x:-900});gsap.set(hr,{x:950});gsap.set([...words,...sub],{yPercent:110});gsap.set($$('.sway',el),{rotation:0})},
+    intro(){const tl=gsap.timeline();
+      L.forEach((p,i)=>{const t=.15+i*.11;
+        tl.to(p,{y:0,duration:.95,ease:'bounce.out'},t)
+          .to(p,{scaleY:.8,scaleX:1.1,duration:.09,ease:'power1.out',yoyo:true,repeat:1},t+.33)});
+      tl.to(hlf,{x:0,duration:1.5,ease:'elastic.out(1,.6)'},.75).to(hr,{x:0,duration:1.5,ease:'elastic.out(1,.6)'},.9)
+        .to(words,{yPercent:0,duration:.8,ease:'back.out(1.7)',stagger:.07},1.25).to(sub,{yPercent:0,duration:.7,ease:'power3.out',stagger:.05},1.6);
+      return tl},
+    start(){let s=1;seedTimer=setInterval(()=>turb.setAttribute('seed',s=s%6+1),120);
+      const blink=gsap.timeline({repeat:-1,repeatDelay:3.2,delay:1.4});
+      blink.to([L[1],L[2]],{scaleY:.12,duration:.08,ease:'power1.in',transformOrigin:'50% 50%'}).to([L[1],L[2]],{scaleY:1,duration:.12,ease:'power1.out'});
+      idle=[blink,
+        gsap.to($('.sway',hlf),{rotation:1.6,svgOrigin:'-144 212',duration:2.6,ease:'sine.inOut',yoyo:true,repeat:-1}),
+        gsap.to($('.sway',hr),{rotation:-1.4,svgOrigin:'883 150',duration:2.9,ease:'sine.inOut',yoyo:true,repeat:-1})]},
+    stop(){idle.forEach(t=>t.kill());idle=[];clearInterval(seedTimer);gsap.set(L,{transformOrigin:'50% 100%'})},
+    exit(){return gsap.timeline().to(hlf,{x:-900,duration:.7,ease:'back.in(1.4)'},0).to(hr,{x:950,duration:.7,ease:'back.in(1.4)'},0)
+      .to(L,{y:640,duration:.6,ease:'power2.in',stagger:.05},0).to([...words,...sub],{yPercent:-110,duration:.4,ease:'power2.in',stagger:.02},0)}
+  };return o})();
+
+/* ---------- Calm: mesh gradient in WebGL, rebuilt from the Figma shader's 16 points ---------- */
+const K=(()=>{
+  const el=$('#calm'), cv=$('#mesh'), Ls=$$('.L',el), words=$$('#k-head .mask>span',el), sub=$('#k-sub',el);
+  // [x%, y%, r, g, b] row by row (p00..p30, p01..p31 ...)
+  const P=[[0,0,.941,.918,.871],[33,0,1,.64,.42],[58.08,0,1,.82,.42],[104.19,-10.3,1,1,1],
+           [0,33,.949,.941,.922],[26.91,40.79,.894,.576,.451],[75.11,37.02,.9,.7,.45],[100,47.32,.898,.702,.443],
+           [0,67,.941,.918,.871],[33,67,.941,.918,.871],[59.02,70.52,.686,.682,.565],[100,73.28,.686,.682,.565],
+           [0,100,.686,.682,.565],[33,100,.949,.941,.922],[67,100,.941,.918,.871],[100,100,.686,.682,.565]];
+  const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+  const N=48, NV=(N+1)*(N+1);
+  let prog,buf,ibuf,tex,uRes,uZoom,uImg,loc,ready=false,raf=0,t0=0,fade={v:0},glOk=!!gl;
+  const data=new Float32Array(NV*5);
+  const cr=t=>{const t2=t*t,t3=t2*t;return[(-t3+2*t2-t)/2,(3*t3-5*t2+2)/2,(-3*t3+4*t2+t)/2,(t3-t2)/2]};
+  function basis(u){const s=Math.min(Math.floor(u*3),2),w=cr(u*3-s),ix=[s-1,s,s+1,s+2].map(i=>Math.max(0,Math.min(3,i)));return{w,ix}}
+  const BU=[];for(let i=0;i<=N;i++)BU.push(basis(i/N));
+  function init(){
+    if(!gl)return;
+    const vs=`attribute vec2 p;attribute vec3 c;varying vec3 vc;void main(){vc=c;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}`;
+    const fs=`precision mediump float;varying vec3 vc;uniform sampler2D img;uniform vec2 res;uniform vec2 ia;uniform float zoom;
+      float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+      vec3 clipc(vec3 c){float l=lum(c),n=min(min(c.r,c.g),c.b),x=max(max(c.r,c.g),c.b);if(n<0.)c=l+(c-l)*l/(l-n);if(x>1.)c=l+(c-l)*(1.-l)/(x-l);return c;}
+      vec3 setlum(vec3 c,float l){return clipc(c+(l-lum(c)));}
+      void main(){vec2 uv=gl_FragCoord.xy/res;uv.y=1.-uv.y;
+        float sa=res.x/res.y,ra=ia.x/ia.y;vec2 sc=sa>ra?vec2(1.,ra/sa):vec2(sa/ra,1.);
+        vec2 tuv=(uv-.5)*sc/zoom+.5;vec3 ph=texture2D(img,tuv).rgb;
+        vec3 colorBlend=setlum(vc,lum(ph));
+        gl_FragColor=vec4(mix(colorBlend,vc,.86),1.);}`;
+    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
+    prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){glOk=false;return}
+    gl.useProgram(prog);
+    buf=gl.createBuffer();ibuf=gl.createBuffer();
+    const idx=new Uint16Array(N*N*6);let k=0;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.set([a,b,c,b,d,c],k);k+=6}
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    const lp=gl.getAttribLocation(prog,'p'),lc=gl.getAttribLocation(prog,'c');
+    gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,20,0);
+    gl.enableVertexAttribArray(lc);gl.vertexAttribPointer(lc,3,gl.FLOAT,false,20,8);
+    uRes=gl.getUniformLocation(prog,'res');uZoom=gl.getUniformLocation(prog,'zoom');uImg=gl.getUniformLocation(prog,'ia');
+    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([122,122,88,255]));
+    gl.uniform2f(uImg,1440,900);
+    const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+      [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform2f(uImg,im.width,im.height);draw(performance.now())};
+    im.src='assets/feather.jpg';ready=true;
+  }
+  const pts=P.map(p=>[p[0]/100,p[1]/100]);
+  function draw(now){
+    if(!ready||!glOk)return;
+    const t=(now-t0)/1000, dpr=Math.min(devicePixelRatio||1,1.5);
+    const w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    gl.viewport(0,0,w,h);gl.uniform2f(uRes,w,h);
+    const mv=reduce?0:1;
+    // drift each control point on its own slow orbit, pull gently toward pointer
+    for(let i=0;i<16;i++){const p=P[i],a=i*1.7,edgeX=(i%4===0||i%4===3),edgeY=(i<4||i>11);
+      let dx=Math.sin(t*.13+a)*.07*mv,dy=Math.cos(t*.11+a*1.3)*.06*mv;
+      if(!edgeX&&!edgeY){const px=(ptr.x+1)/2-p[0]/100,py=(ptr.y+1)/2-p[1]/100,f=Math.exp(-(px*px+py*py)*6)*.08*mv;dx+=px*f*3;dy+=py*f*3}
+      pts[i][0]=p[0]/100+dx;pts[i][1]=p[1]/100+dy}
+    let k=0;
+    for(let j=0;j<=N;j++){const bv=BU[j];for(let i=0;i<=N;i++){const bu=BU[i];let x=0,y=0,r=0,g=0,b=0;
+      for(let m=0;m<4;m++){const wv=bv.w[m],row=bv.ix[m]*4;for(let n=0;n<4;n++){const wt=wv*bu.w[n],q=row+bu.ix[n],pp=pts[q],c=P[q];x+=wt*pp[0];y+=wt*pp[1];r+=wt*c[2];g+=wt*c[3];b+=wt*c[4]}}
+      data[k++]=x*1.16-.08;data[k++]=y*1.16-.08;data[k++]=r;data[k++]=g;data[k++]=b}}
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+    gl.uniform1f(uZoom,1+.07*Math.exp(-t/9)+.015*Math.sin(t*.09)*mv);
+    gl.clearColor(.94,.92,.87,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES,N*N*6,gl.UNSIGNED_SHORT,0);
+  }
+  function loop(now){draw(now);if(!reduce)raf=requestAnimationFrame(loop)}
+  if(!gl)cv.style.background='linear-gradient(160deg,#f0eade 0%,#e39373 30%,#ffd16b 50%,#e6b371 62%,#afae90 100%)';
+  const o={el,active:false,
+    reset(){gsap.set(cv,{opacity:0});gsap.set(Ls,{opacity:0,filter:'blur(22px)',y:26});gsap.set(words,{yPercent:105,opacity:0});gsap.set(sub,{opacity:0})},
+    intro(){const tl=gsap.timeline();
+      tl.to(cv,{opacity:1,duration:2.2,ease:'power2.out'},0)
+        .to(Ls,{opacity:1,filter:'blur(0px)',y:0,duration:2.4,ease:'power3.out',stagger:.16},.35)
+        .to(words,{yPercent:0,opacity:1,duration:1.6,ease:'power3.out',stagger:.13},1.3)
+        .to(sub,{opacity:1,duration:1.6,ease:'power2.out'},2.3);
+      return tl},
+    start(){if(!ready)init();t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)},
+    stop(){cancelAnimationFrame(raf)},
+    ptr(){},
+    exit(){return gsap.timeline().to(Ls,{opacity:0,filter:'blur(18px)',duration:.7,ease:'power2.in',stagger:.05},0).to([...words,sub],{opacity:0,duration:.5},0)}
+  };return o})();
+
+/* ---------- Scene manager ---------- */
+const S={electric:E,core:C,calm:K}, ORDER=['electric','core','calm'];
+let cur=null, mode='shift', tl=null, auto=null, z=1;
+function setPressed(){$$('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===mode)))}
+function show(name,{replay=false}={}){
+  const inc=S[name], out=cur&&cur!==inc?cur:null;
+  if(cur===inc&&!replay)return;
+  if(tl)tl.progress(1).kill(); auto&&auto.kill();
+  inc.stop();inc.reset();inc.el.classList.add('on');inc.el.style.zIndex=++z;inc.active=true;inc.start();
+  if(reduce){
+    const it=inc.intro();it.progress(1);inc.stop();inc.start();
+    gsap.fromTo(inc.el,{opacity:0},{opacity:1,duration:out?.4:0});gsap.set(inc.el,{clipPath:'none'});
+    if(out){gsap.delayedCall(.4,()=>{out.stop();out.active=false;out.el.classList.remove('on')})}
+  }else{
+    gsap.set(inc.el,{opacity:1});
+    tl=gsap.timeline();
+    if(out){tl.add(out.exit(),0);tl.fromTo(inc.el,{clipPath:'circle(0% at 50% 42%)'},{clipPath:'circle(95% at 50% 42%)',duration:1.25,ease:'power3.inOut'},.25);tl.add(inc.intro(),.6)}
+    else{gsap.set(inc.el,{clipPath:'none'});tl.add(inc.intro(),.1)}
+    tl.call(()=>{gsap.set(inc.el,{clipPath:'none'});if(out){out.stop();out.active=false;out.el.classList.remove('on')}});
+  }
+  cur=inc;
+  if(mode==='shift')auto=gsap.delayedCall(reduce?7:9,()=>show(ORDER[(ORDER.indexOf(name)+1)%3]));
+  try{history.replaceState(null,'','#'+(mode==='shift'?'shift':name))}catch(e){}
+}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+  const go=b.dataset.go;
+  if(go==='shift'){mode='shift';setPressed();show(ORDER[(ORDER.indexOf(curName())+1)%3])}
+  else{mode=go;setPressed();show(go)}
+}));
+function curName(){return Object.keys(S).find(k=>S[k]===cur)||'calm'}
+$('#replay').addEventListener('click',()=>{if(cur)show(curName(),{replay:true})});
+const rmB=$('#rm');rmB.setAttribute('aria-pressed',String(reduce));
+rmB.addEventListener('click',()=>{reduce=!reduce;rmB.setAttribute('aria-pressed',String(reduce));if(cur)show(curName(),{replay:true})});
+sysReduce.addEventListener?.('change',e=>{reduce=e.matches;rmB.setAttribute('aria-pressed',String(reduce))});
+const ib=$('#ib'),info=$('#info');ib.addEventListener('click',()=>{const o=info.classList.toggle('open');ib.setAttribute('aria-expanded',String(o))});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&info.classList.contains('open')){info.classList.remove('open');ib.setAttribute('aria-expanded','false')}});
+
+function boot(){
+  const h=location.hash.slice(1);
+  if(S[h]){mode=h;setPressed();show(h)}
+  else{mode='shift';setPressed();show('electric')}
+}
+const imgs=$$('#electric img').map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve());
+Promise.race([Promise.all([document.fonts.ready,...imgs]),new Promise(r=>setTimeout(r,2000))]).then(boot);
+}
+</script>
+</body>
+</html>
