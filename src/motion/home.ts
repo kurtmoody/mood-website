@@ -132,7 +132,26 @@ function floatingSlider() {
   ScrollTrigger.create({ trigger: hero, start: "top+=60 top", end: "max", toggleClass: { targets: ui, className: "is-floating" } });
 }
 
+/** Fonts change with the mood but can't be tweened: re-set the visible type with a soft blur-in instead of a snap. */
+function retypeOnMoodChange() {
+  if (reducedMotion()) return;
+  const sel = ".h-display, .ticker-run, .svc-title, .method-name, .method-text, .work-title, .footer-h, .footer-col ul, .footer-col address, .clients-title";
+  window.addEventListener("mood_change", () => {
+    const vh = window.innerHeight;
+    document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      el.classList.remove("retype");
+      void el.offsetWidth;
+      el.classList.add("retype");
+    });
+    // heights may change with the new type: re-measure scroll triggers
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  });
+}
+
 export function initHome() {
+  retypeOnMoodChange();
   smoothScroll();
   reveals();
   ticker();

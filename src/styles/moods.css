@@ -50,6 +50,11 @@
   --alt: var(--periwinkle-deep);
   --alt-ink: var(--cream);
   --tint: var(--blue);
+  /* type: same token names as the page prototypes (Kurt's rule: colour AND type change, one layout) */
+  --d-font: var(--font-condensed); --d-w: 400; --d-case: none; --d-lh: 0.87; --d-ls: -0.01em; --d-scale: 1;
+  --h-font: var(--font-condensed); --h-w: 700; --h-style: normal; --h-case: uppercase; --h-lh: 0.92; --h-scale: 1;
+  --lab-font: var(--font-condensed); --lab-w: 500; --lab-size: 16px; --lab-ls: 0.02em;
+  --list-font: var(--font-sans); --list-style: normal; --list-size: 12px;
 }
 :root[data-mood="core"] {
   --bg: var(--cream);
@@ -65,6 +70,10 @@
   --alt: var(--coral-soft);
   --alt-ink: #000000;
   --tint: transparent;
+  --d-font: var(--font-sans); --d-w: 500; --d-case: none; --d-lh: 1.02; --d-ls: -0.03em; --d-scale: 0.75;
+  --h-font: var(--font-sans); --h-w: 500; --h-style: normal; --h-case: none; --h-lh: 1; --h-scale: 0.8;
+  --lab-font: var(--font-sans); --lab-w: 700; --lab-size: 12px; --lab-ls: 0.08em;
+  --list-font: var(--font-sans); --list-style: normal; --list-size: 12px;
 }
 :root[data-mood="calm"] {
   --bg: #f0eade;
@@ -80,6 +89,10 @@
   --alt: #e4dccb;
   --alt-ink: #000000;
   --tint: transparent;
+  --d-font: var(--font-sans); --d-w: 300; --d-case: none; --d-lh: 1.08; --d-ls: -0.03em; --d-scale: 0.75;
+  --h-font: var(--font-serif); --h-w: 400; --h-style: italic; --h-case: none; --h-lh: 1; --h-scale: 0.85;
+  --lab-font: var(--font-sans); --lab-w: 400; --lab-size: 12px; --lab-ls: 0.22em;
+  --list-font: var(--font-serif); --list-style: italic; --list-size: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {
