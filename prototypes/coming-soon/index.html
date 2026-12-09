@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111}
 body{font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 .scene{position:fixed;inset:0;overflow:hidden;visibility:hidden}
 .scene.on{visibility:visible}
+/* feathered circular reveal: softer than a hard clip edge */
+.scene.wipe{--r:0vmax;-webkit-mask-image:radial-gradient(circle at 50% 42%,#000 calc(var(--r) - 18vmax),transparent var(--r));mask-image:radial-gradient(circle at 50% 42%,#000 calc(var(--r) - 18vmax),transparent var(--r))}
 .stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--s))}
 .abs{position:absolute}
 .L{position:absolute;width:1005px;height:228px;overflow:visible}
@@ -59,6 +61,22 @@ body{font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 #k-head .it{font:italic 400 80px/74px "Baskervville",Baskerville,serif;letter-spacing:-.02em}
 #k-sub{top:786px;font:300 12px/16px var(--sans);color:#000;text-transform:uppercase;letter-spacing:.22em}
 
+
+/* Mood slider, from the Figma homepage header (236x25 pill, knob slides Electric / mood / Calm) */
+#slider{position:fixed;top:clamp(16px,3vw,40px);right:clamp(16px,7.7vw,111px);z-index:20;width:236px;outline:none;touch-action:none}
+#track{position:relative;height:25px;border-radius:41px;cursor:pointer;background:linear-gradient(90deg,#ceff00 0%,#ff5353 51.4%,#fbd78a 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+#track::before{content:"";position:absolute;inset:-10px -6px}
+#knob{position:absolute;left:2px;top:2px;width:21px;height:21px;border-radius:50%;background:rgba(242,240,235,.38);border:1.5px solid #f2f0eb;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:grab;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+#knob::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+#knob:active{cursor:grabbing}
+#slider:focus-visible #track{outline:2px solid #fff;outline-offset:3px}
+.stops{display:flex;justify-content:space-between;margin:13px -14px 0 -14px}
+.stop{background:none;border:0;padding:4px 0;font:500 10px/12px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:#000;width:54px;text-align:center}
+[data-mood=electric] .stop{color:#c6d0ff}[data-mood=electric] .stop[aria-pressed=true]{color:#ceff00}
+[data-mood=core] .stop[aria-pressed=true]{color:#ff5353}
+.stop[aria-pressed=true]{font-weight:700}
+@media(max-width:600px){#slider{right:50%;transform:translateX(50%)}}
 /* Controls */
 .bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;
   padding:5px;border-radius:999px;background:rgba(17,17,17,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
@@ -116,12 +134,13 @@ body{font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
   </div>
 </section>
 
+<div id="slider" role="slider" tabindex="0" aria-label="Mood" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-valuetext="electric">
+  <div id="track"><span id="knob"></span></div>
+  <div class="stops" aria-hidden="true"><button class="stop" tabindex="-1">Electric</button><button class="stop" tabindex="-1">mood</button><button class="stop" tabindex="-1">Calm</button></div>
+</div>
+
 <nav class="bar" aria-label="Prototype controls">
-  <button data-go="shift" aria-pressed="true">Shift</button>
-  <button data-go="electric" aria-pressed="false">Electric</button>
-  <button data-go="core" aria-pressed="false">Core</button>
-  <button data-go="calm" aria-pressed="false">Calm</button>
-  <span class="sep"></span>
+  <button id="auto" aria-pressed="false">Auto-shift</button>
   <button id="replay">Replay</button>
   <button id="rm" aria-pressed="false">Reduced motion</button>
   <button id="ib" aria-expanded="false" aria-controls="info">Notes</button>
@@ -136,8 +155,8 @@ body{font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
   <p>Letters drop and squash on landing, the flat hands spring in, and a hand-drawn "line boil" keeps them alive. The two o's blink now and then.</p>
   <h3>Calm</h3>
   <p>The Figma mesh gradient is rebuilt in WebGL from its 16 colour points, with the same colour blend over the feather photo, and drifts slowly. Type resolves out of a blur.</p>
-  <h3>Shift</h3>
-  <p>Cycles the three moods with a circular wipe: the mood is literally shifting. Move the pointer for parallax.</p>
+  <h3>Mood slider</h3>
+  <p>Top right, as in the Figma homepage header. Drag the knob and the next mood wipes in under your finger; let go and it snaps to the nearest mood. Click a label or use the arrow keys to jump. Auto-shift cycles the moods on its own. Move the pointer for parallax.</p>
   <p>Fonts are stand-ins: Suisse Intl (trial) and Akzidenz-Grotesk need web licences before launch.</p>
 </aside>
 
@@ -301,7 +320,7 @@ const K=(()=>{
   const o={el,active:false,
     reset(){gsap.set(cv,{opacity:0});gsap.set(Ls,{opacity:0,filter:'blur(22px)',y:26});gsap.set(words,{yPercent:105,opacity:0});gsap.set(sub,{opacity:0})},
     intro(){const tl=gsap.timeline();
-      tl.to(cv,{opacity:1,duration:2.2,ease:'power2.out'},0)
+      tl.to(cv,{opacity:1,duration:1.3,ease:'power2.out'},0)
         .to(Ls,{opacity:1,filter:'blur(0px)',y:0,duration:2.4,ease:'power3.out',stagger:.16},.35)
         .to(words,{yPercent:0,opacity:1,duration:1.6,ease:'power3.out',stagger:.13},1.3)
         .to(sub,{opacity:1,duration:1.6,ease:'power2.out'},2.3);
@@ -312,36 +331,74 @@ const K=(()=>{
     exit(){return gsap.timeline().to(Ls,{opacity:0,filter:'blur(18px)',duration:.7,ease:'power2.in',stagger:.05},0).to([...words,sub],{opacity:0,duration:.5},0)}
   };return o})();
 
-/* ---------- Scene manager ---------- */
+/* ---------- Scene manager + mood slider (per Figma annotation: "changes according to slider, click and drag") ---------- */
 const S={electric:E,core:C,calm:K}, ORDER=['electric','core','calm'];
-let cur=null, mode='shift', tl=null, auto=null, z=1;
-function setPressed(){$$('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===mode)))}
+let cur=null, ci=0, autoOn=false, tl=null, auto=null, z=1, scrub=null;
+const sl=$('#slider'), knob=$('#knob'), track=$('#track'), autoB=$('#auto');
+const W=f=>({'--r':(f*100).toFixed(2)+'vmax'});
+function trackGeo(){const r=track.getBoundingClientRect(),k=knob.offsetWidth,pad=2;return{x0:r.left+pad+k/2,w:r.width-pad*2-k}}
+function placeKnob(p,anim){const g=trackGeo();const x=p/2*g.w;anim?gsap.to(knob,{x,duration:.45,ease:'power3.out'}):gsap.set(knob,{x})}
+function labelState(){document.documentElement.dataset.mood=ORDER[ci];$$('.stop').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===ci)));sl.setAttribute('aria-valuenow',ci);sl.setAttribute('aria-valuetext',ORDER[ci])}
+function hide(sc){sc.stop();sc.active=false;sc.el.classList.remove('on','wipe');gsap.set(sc.el,{scale:1})}
+function prep(sc){sc.stop();sc.reset();sc.el.classList.add('on');sc.el.style.zIndex=++z;sc.active=true;sc.start();gsap.set(sc.el,{opacity:1})}
+function schedule(){auto&&auto.kill();if(autoOn)auto=gsap.delayedCall(reduce?7:9,()=>show(ORDER[(ci+1)%3]))}
 function show(name,{replay=false}={}){
   const inc=S[name], out=cur&&cur!==inc?cur:null;
   if(cur===inc&&!replay)return;
-  if(tl)tl.progress(1).kill(); auto&&auto.kill();
-  inc.stop();inc.reset();inc.el.classList.add('on');inc.el.style.zIndex=++z;inc.active=true;inc.start();
+  if(scrub)cancelScrub();
+  if(tl)tl.progress(1).kill();
+  prep(inc);
   if(reduce){
-    const it=inc.intro();it.progress(1);inc.stop();inc.start();
-    gsap.fromTo(inc.el,{opacity:0},{opacity:1,duration:out?.4:0});gsap.set(inc.el,{clipPath:'none'});
-    if(out){gsap.delayedCall(.4,()=>{out.stop();out.active=false;out.el.classList.remove('on')})}
+    inc.intro().progress(1);inc.stop();inc.start();inc.el.classList.remove('wipe');
+    gsap.fromTo(inc.el,{opacity:0},{opacity:1,duration:out?.4:0});
+    if(out)gsap.delayedCall(.4,()=>hide(out));
   }else{
-    gsap.set(inc.el,{opacity:1});
     tl=gsap.timeline();
-    if(out){tl.add(out.exit(),0);tl.fromTo(inc.el,{clipPath:'circle(0% at 50% 42%)'},{clipPath:'circle(95% at 50% 42%)',duration:1.25,ease:'power3.inOut'},.25);tl.add(inc.intro(),.6)}
-    else{gsap.set(inc.el,{clipPath:'none'});tl.add(inc.intro(),.1)}
-    tl.call(()=>{gsap.set(inc.el,{clipPath:'none'});if(out){out.stop();out.active=false;out.el.classList.remove('on')}});
+    if(out){inc.el.classList.add('wipe');tl.add(out.exit(),0).to(out.el,{scale:1.05,duration:1.6,ease:'power3.inOut'},.1)
+      .fromTo(inc.el,{...W(0),scale:1.08},{...W(1),scale:1,duration:1.6,ease:'power3.inOut'},.2).add(inc.intro(),.55)}
+    else{inc.el.classList.remove('wipe');tl.add(inc.intro(),.1)}
+    tl.call(()=>{inc.el.classList.remove('wipe');out&&hide(out)});
   }
-  cur=inc;
-  if(mode==='shift')auto=gsap.delayedCall(reduce?7:9,()=>show(ORDER[(ORDER.indexOf(name)+1)%3]));
-  try{history.replaceState(null,'','#'+(mode==='shift'?'shift':name))}catch(e){}
+  cur=inc;ci=ORDER.indexOf(name);labelState();placeKnob(ci,true);schedule();
+  try{history.replaceState(null,'','#'+name)}catch(e){}
 }
-$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{
-  const go=b.dataset.go;
-  if(go==='shift'){mode='shift';setPressed();show(ORDER[(ORDER.indexOf(curName())+1)%3])}
-  else{mode=go;setPressed();show(go)}
-}));
-function curName(){return Object.keys(S).find(k=>S[k]===cur)||'calm'}
+// Dragging scrubs the transition to the neighbouring mood live; release snaps to the nearest mood.
+function scrubTo(p){
+  if(reduce){placeKnob(p);return}
+  const dir=p>ci?1:-1, ti=ci+dir, f=Math.min(1,Math.abs(p-ci));
+  if(scrub&&scrub.ti!==ti)cancelScrub();
+  if(ti<0||ti>2||f<.015){if(scrub)cancelScrub();placeKnob(p);return}
+  if(!scrub){if(tl)tl.progress(1).kill();auto&&auto.kill();const inc=S[ORDER[ti]];prep(inc);inc.el.classList.add('wipe');const ex=cur.exit().pause();scrub={ti,inc,ex,f:0}}
+  scrub.f=f;gsap.set(scrub.inc.el,{...W(f),scale:1.08-.08*f});gsap.set(cur.el,{scale:1+.05*f});scrub.ex.progress(f);placeKnob(p);
+}
+function cancelScrub(){const s=scrub;scrub=null;s.ex.progress(0).kill();hide(s.inc);gsap.set(cur.el,{scale:1});cur.start()}
+function release(p){
+  const r=Math.max(0,Math.min(2,Math.round(p)));
+  if(!scrub){if(r!==ci)show(ORDER[r]);else placeKnob(ci,true);return}
+  const s=scrub;
+  if(r===s.ti){scrub=null;
+    const o=cur;cur=s.inc;ci=r;labelState();placeKnob(ci,true);schedule();
+    tl=gsap.timeline();
+    const d=.5+.8*(1-s.f);tl.to(s.ex,{progress:1,duration:.4,ease:'power1.out'},0).to(o.el,{scale:1.05,duration:d,ease:'power3.out'},0).to(s.inc.el,{...W(1),scale:1,duration:d,ease:'power3.out'},0).add(s.inc.intro(),.05)
+      .call(()=>{s.inc.el.classList.remove('wipe');s.ex.kill();hide(o)});
+    try{history.replaceState(null,'','#'+ORDER[r])}catch(e){}
+  }else if(r===ci){scrub=null;
+    gsap.timeline().to(s.inc.el,{...W(0),scale:1.08,duration:.6,ease:'power3.inOut'},0).to(cur.el,{scale:1,duration:.6,ease:'power3.inOut'},0).to(s.ex,{progress:0,duration:.6,ease:'power3.out'},0)
+      .call(()=>{s.ex.kill();hide(s.inc);cur.start()});
+    placeKnob(ci,true);schedule();
+  }else{cancelScrub();show(ORDER[r])}
+}
+let drag=null;
+knob.addEventListener('pointerdown',e=>{e.preventDefault();knob.setPointerCapture(e.pointerId);const g=trackGeo();drag={g,moved:false};auto&&auto.kill()});
+knob.addEventListener('pointermove',e=>{if(!drag)return;drag.moved=true;const p=Math.max(0,Math.min(2,(e.clientX-drag.g.x0)/drag.g.w*2));drag.p=p;scrubTo(p)});
+const end=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved)release(d.p??ci);else schedule()};
+knob.addEventListener('pointerup',end);knob.addEventListener('pointercancel',end);
+track.addEventListener('click',e=>{if(e.target===knob)return;const g=trackGeo();show(ORDER[Math.max(0,Math.min(2,Math.round((e.clientX-g.x0)/g.w*2)))])});
+$$('.stop').forEach((b,i)=>b.addEventListener('click',()=>show(ORDER[i])));
+sl.addEventListener('keydown',e=>{const k=e.key;let n=ci;if(k==='ArrowRight'||k==='ArrowUp')n=Math.min(2,ci+1);else if(k==='ArrowLeft'||k==='ArrowDown')n=Math.max(0,ci-1);else if(k==='Home')n=0;else if(k==='End')n=2;else return;e.preventDefault();show(ORDER[n])});
+addEventListener('resize',()=>placeKnob(ci));
+autoB.addEventListener('click',()=>{autoOn=!autoOn;autoB.setAttribute('aria-pressed',String(autoOn));schedule()});
+function curName(){return ORDER[ci]}
 $('#replay').addEventListener('click',()=>{if(cur)show(curName(),{replay:true})});
 const rmB=$('#rm');rmB.setAttribute('aria-pressed',String(reduce));
 rmB.addEventListener('click',()=>{reduce=!reduce;rmB.setAttribute('aria-pressed',String(reduce));if(cur)show(curName(),{replay:true})});
@@ -351,8 +408,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&info.classList.contains('ope
 
 function boot(){
   const h=location.hash.slice(1);
-  if(S[h]){mode=h;setPressed();show(h)}
-  else{mode='shift';setPressed();show('electric')}
+  if(h==='shift'){autoOn=true;autoB.setAttribute('aria-pressed','true')}
+  show(S[h]?h:'electric');
 }
 const imgs=$$('#electric img').map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve());
 Promise.race([Promise.all([document.fonts.ready,...imgs]),new Promise(r=>setTimeout(r,2000))]).then(boot);

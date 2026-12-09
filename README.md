@@ -14,6 +14,36 @@ The site has **three moods**: **Electric**, **Core** and **Calm**. Each mood is 
 
 The logo is the one element shared by all three moods. It stays put during a switch and acts as the anchor for the morph.
 
+### The mood slider
+
+The switch is a **slider in the header** (Figma: homepage header, top right): a 236×25 pill with a lime → coral → sand gradient and a translucent knob, labelled **Electric · mood · Calm** (Core is the middle stop, labelled "mood"). Figma annotation: *"Environment (page design) changes according to slider. Click and drag."*
+
+Behaviour (built in the prototype):
+- **Drag** the knob and the next mood is revealed live under your finger (the morph timeline is scrubbed by the knob position).
+- **Release** and it snaps to the nearest mood: it finishes the morph, or reverses it if you let go early.
+- **Click** a label or the track to jump; **arrow keys / Home / End** work when the slider is focused (it is an ARIA slider).
+
+### Figma annotations (Dev Mode notes on the homepage, Electric frame)
+
+There are no comments in the file; the notes are Dev Mode annotations. All of them sit on the Electric homepage, so they are assumed to apply to all three moods.
+
+| Where | Annotation | Build note |
+|---|---|---|
+| Header slider | Environment changes according to slider. Click and drag. | See above |
+| Hero hands | Hands enter the screen from either end of the page, once the page loads. | Done in the prototype (Electric) |
+| Services strip | Automatic scrolling text banner | Infinite marquee, pauses on hover and under reduced motion |
+| Intro image ("We don't over complicate things") | Leads to project. Mini zoom on hover. | Card link with a small image scale on hover |
+| Arrow under intro | Leads to project | Link |
+| Service cards | On click, a pop-up opens with more detail on the service. Closes on click (×). | Accessible dialog: focus trap, Esc closes, URL hash per service |
+| Case study banner (Dean Gera) | Leads to project on click | Link |
+| Client logos | Mini zooms on hover | Hover scale on each logo |
+| Method "01 Listen" | Shows more detail (text) on hover | Needs a tap/focus equivalent on touch screens |
+| Work cards (signage) | Leads to project | Link |
+
+### What the homepage frames show
+
+The three homepage frames are **not on one layout**: Electric is 8,973 px tall, Core 8,045 px, Calm 9,229 px, and the same sections sit at different heights and in different arrangements (for example the intro block starts at y 1,070 / 1,226 / 926). The morph therefore has to work **section by section** (each section morphs between its three versions and the page height animates), not as one whole-page cross-fade. Where a section's three versions differ too much, it fades rather than morphs.
+
 ## What has to be true for this to work
 
 1. **One structure, three skins.** Every page has the same content, the same sections and, as far as possible, the same layout grid in all three moods. A mood changes colour, type, artwork and motion, not content. If the Figma moods use different layouts per section, the switch can only cross-fade there, not morph.
@@ -37,7 +67,7 @@ moods/
 - **Tokens.** Each mood is a set of CSS custom properties on `<html data-mood="electric|core|calm">`. Components only ever use tokens (`var(--bg)`, `var(--ink)`, `var(--accent)`, `var(--font-display)` ...), never hard-coded mood colours. Tailwind v4 reads the same variables.
 - **Art slots.** A component declares slots (e.g. `hero.art`); each mood fills them with its own artwork. Electric's photo hands, Core's vector hands and Calm's WebGL gradient are three fillings of one slot.
 - **Motion profiles.** Each mood exports its own `intro()`, `exit()` and `idle()` per slot, so the same component moves differently per mood.
-- **The morph.** `switch(next)` runs one GSAP timeline: outgoing art exits, colour tokens tween to the next mood's values, layout differences are handled with GSAP Flip, a reveal (the prototype uses a circular wipe from the logo) uncovers the new mood, then the incoming art plays its intro. Text stays in the DOM throughout, so nothing reflows or flashes.
+- **The morph.** `switch(next)` runs one GSAP timeline: outgoing art exits, colour tokens tween to the next mood's values, layout differences are handled with GSAP Flip, a reveal (the prototype uses a soft-edged circular wipe from the logo, with a slight depth push) uncovers the new mood, then the incoming art plays its intro. Text stays in the DOM throughout, so nothing reflows or flashes.
 - **Persistence.** The chosen mood is saved (localStorage plus a `?mood=` link parameter for sharing). The server renders a default mood so first paint has no flash.
 - **Reduced motion.** With `prefers-reduced-motion`, a switch is a short fade and every idle loop is off.
 
@@ -52,7 +82,7 @@ moods/
 
 ## Prototypes
 
-`prototypes/coming-soon/` is a standalone HTML prototype of the three moods from the *03 Coming Soon Landing Page* frames, with the mood switch. Open `index.html` through any local server (for example `npx serve prototypes/coming-soon`). It is a reference for motion, not production code.
+`prototypes/coming-soon/` is a standalone HTML prototype of the three moods from the *03 Coming Soon Landing Page* frames, with the working mood slider. Open `index.html` through any local server (for example `npx serve prototypes/coming-soon`). It is a reference for motion, not production code.
 
 ## Before launch
 
