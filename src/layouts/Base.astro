@@ -1,0 +1,31 @@
+---
+import { Font } from "astro:assets";
+import { HEAD_SCRIPT } from "../motion/engine";
+import "../styles/moods.css";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-MT" data-mood="core">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <!-- apply the saved mood before first paint: no flash -->
+    <script is:inline set:html={HEAD_SCRIPT} />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-condensed" />
+    <Font cssVariable="--font-serif" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

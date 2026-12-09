@@ -1,0 +1,8 @@
+---
+import { LOGO_PATHS } from "../data/art";
+interface Props { class?: string; label?: string }
+const { class: cls, label = "Mood" } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 1005 228" role="img" aria-label={label} fill="currentColor">
+  {LOGO_PATHS.map((d) => <path d={d} />)}
+</svg>

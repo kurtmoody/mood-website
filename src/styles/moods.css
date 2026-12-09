@@ -1,0 +1,54 @@
+/*
+ * Mood tokens. One set of components, three skins: <html data-mood="electric|core|calm">.
+ * Colour tokens are registered with @property so shared elements (slider labels, focus rings,
+ * later the whole page chrome) glide between moods instead of snapping.
+ * Values are taken from the Figma file "Mood Website Q3".
+ */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #f2f0eb; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #ff5353; }
+@property --soft { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --slider-label { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --slider-active { syntax: "<color>"; inherits: true; initial-value: #ff5353; }
+
+:root {
+  --blue: #3155ff;
+  --lime: #ceff00;
+  --cream: #f2f0eb;
+  --coral: #ff5353;
+  --coral-soft: #ff8275;
+  --sand: #fbd78a;
+  --periwinkle: #c6d0ff;
+  --ease-morph: cubic-bezier(0.76, 0, 0.24, 1);
+  transition: --bg 0.9s var(--ease-morph), --ink 0.9s var(--ease-morph), --accent 0.9s var(--ease-morph),
+    --soft 0.9s var(--ease-morph), --slider-label 0.9s var(--ease-morph), --slider-active 0.9s var(--ease-morph);
+}
+
+:root[data-mood="electric"] {
+  --bg: var(--blue);
+  --ink: var(--cream);
+  --accent: var(--lime);
+  --soft: var(--periwinkle);
+  --slider-label: var(--periwinkle);
+  --slider-active: var(--lime);
+}
+:root[data-mood="core"] {
+  --bg: var(--cream);
+  --ink: #000000;
+  --accent: var(--coral);
+  --soft: #000000;
+  --slider-label: #000000;
+  --slider-active: var(--coral);
+}
+:root[data-mood="calm"] {
+  --bg: #f0eade;
+  --ink: #000000;
+  --accent: #000000;
+  --soft: #000000;
+  --slider-label: #000000;
+  --slider-active: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+}

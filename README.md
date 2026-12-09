@@ -52,33 +52,52 @@ The three homepage frames are **not on one layout**: Electric is 8,973 px tall, 
 
 ## Architecture
 
+Astro (static) + GSAP, hosted on Cloudflare. Content and redirects come from the earlier build; the design and code are new.
+
 ```
-app/                      Next.js App Router pages (content only, mood-agnostic)
-components/               Shared section components (Hero, Work, Services, ...)
-moods/
-  electric/ core/ calm/
-    tokens.css            colour, type, radius, spacing overrides as CSS variables
-    art/                  mood-specific artwork per slot (hero art, section art)
-    motion.ts             mood motion profile: eases, durations, intro and exit choreography
-  MoodProvider.tsx        current mood, persistence, switch() that runs the morph
-  morph.ts                the GSAP timeline that takes the page from mood A to mood B
+src/
+  pages/index.astro        homepage (content only, mood-agnostic)
+  layouts/Base.astro       <head>: saved mood applied before first paint, fonts
+  components/
+    Hero.astro             hero in three mood layers (Figma "01 Homepage")
+    MoodSlider.astro       the header slider (Electric · mood · Calm)
+    Logo.astro
+  data/                    copy (home.ts) and Figma vector art (art.ts); copy moves to the CMS later
+  styles/
+    moods.css              mood tokens on <html data-mood>, registered with @property so colours glide
+    global.css, hero.css
+  motion/                  framework-free TypeScript, GSAP only
+    engine.ts              registers each mood's scene; go(), scrub(), release(); saves the mood; fires "mood_change"
+    slider.ts              drag / click / keyboard behaviour for the slider
+    split.ts               masked word/char splitting that keeps real text for SEO and screen readers
+    calm-mesh.ts           Calm's Figma mesh gradient in WebGL (CSS gradient fallback)
+    scenes/electric.ts, core.ts, calm.ts   each mood's intro, exit and idle choreography
+public/moods/              hand photos, feather photo, arm extension strips
 ```
 
-- **Tokens.** Each mood is a set of CSS custom properties on `<html data-mood="electric|core|calm">`. Components only ever use tokens (`var(--bg)`, `var(--ink)`, `var(--accent)`, `var(--font-display)` ...), never hard-coded mood colours. Tailwind v4 reads the same variables.
-- **Art slots.** A component declares slots (e.g. `hero.art`); each mood fills them with its own artwork. Electric's photo hands, Core's vector hands and Calm's WebGL gradient are three fillings of one slot.
-- **Motion profiles.** Each mood exports its own `intro()`, `exit()` and `idle()` per slot, so the same component moves differently per mood.
-- **The morph.** `switch(next)` runs one GSAP timeline: outgoing art exits, colour tokens tween to the next mood's values, layout differences are handled with GSAP Flip, a reveal (the prototype uses a soft-edged circular wipe from the logo, with a slight depth push) uncovers the new mood, then the incoming art plays its intro. Text stays in the DOM throughout, so nothing reflows or flashes.
-- **Persistence.** The chosen mood is saved (localStorage plus a `?mood=` link parameter for sharing). The server renders a default mood so first paint has no flash.
-- **Reduced motion.** With `prefers-reduced-motion`, a switch is a short fade and every idle loop is off.
+- **Tokens.** Each mood is a set of CSS custom properties on `<html data-mood="electric|core|calm">` (`--bg`, `--ink`, `--accent`, `--soft`, slider colours). Components use tokens, never hard-coded mood colours, so shared elements change smoothly.
+- **Mood layers.** Where a section's three Figma versions differ in layout (the hero does), each mood gets its own layer and the engine morphs between layers. Where they only differ in colour and type, one layer and the tokens are enough.
+- **Scenes.** Each mood's layer registers a scene with `reset()`, `intro()`, `exit()`, `start()`/`stop()` (idle loops). The engine never needs to know what's inside.
+- **The morph.** Outgoing scene exits, a soft-edged circle grows from the slider thumb (the reveal Kurt chose earlier), the old layer pushes gently forward, the new mood's intro plays. Dragging scrubs exactly this timeline.
+- **Persistence and no flash.** An inline head script reads `?mood=` or localStorage (`mood`) and sets `data-mood` before paint. Default mood: Core.
+- **Reduced motion.** A switch becomes a short fade; idle loops, parallax and the gradient drift stop.
+- **Real text.** Headlines are split into masked words for the animation, but the element keeps the full text (aria-label) and the page has one real `<h1>`.
+
+## Run it
+
+```
+npm install
+npm run dev        # http://localhost:4321, add ?mood=electric|core|calm
+npm run build      # static site in dist/
+```
 
 ## Stack
 
-- Next.js (App Router) + TypeScript + Tailwind v4
-- GSAP (core, ScrollTrigger, Flip, SplitText) as the single animation library, with Lenis for smooth scroll
-- Rive for designer-authored interactive art where code can't match the drawing; Lottie only for simple exported loops
-- WebGL (raw or React Three Fiber) only where a mood truly needs it, such as Calm's mesh gradient, loaded lazily
-- Sanity as the CMS
-- Hosting: Cloudflare Workers via OpenNext (keep code compatible: no Node-only APIs in edge routes)
+- Astro 7 (static output) + TypeScript
+- GSAP as the single animation library (Lenis for smooth scroll when the long page arrives)
+- WebGL only where a mood needs it (Calm's gradient)
+- Fonts through Astro's font API (stand-ins: Inter Tight, Roboto Condensed, Baskervville) until the licensed files are supplied
+- Hosting: Cloudflare
 
 ## Prototypes
 
@@ -86,7 +105,7 @@ moods/
 
 ## Before launch
 
-- **Font licences.** The Figma uses *Suisse Intl Trial* (a trial licence, not allowed on a live site) and *Akzidenz-Grotesk Pro Condensed* (needs a web licence). The prototype uses free stand-ins.
+- **Font licences.** The Figma uses *Suisse Intl Trial* (a trial licence, not allowed on a live site) and *Akzidenz-Grotesk Pro Condensed* (needs a web licence). The site uses free stand-ins for now (kept by decision, 2026-12-09).
 - **Original artwork.** Export the hand photos and the feather at 2x from Figma for sharp retina screens.
 - **Mobile designs.** The Figma frames are desktop only (1440x900). Each mood needs mobile frames.
 - **Contrast.** Check every mood's text against its background (WCAG AA), especially Calm's text over the moving gradient.

@@ -1,0 +1,136 @@
+---
+/**
+ * Homepage hero in three moods (Figma "01 Homepage": Desktop - Electric / Core / Calm).
+ * The three layers are stacked; the mood engine shows one and morphs between them.
+ * Positions are Figma pixels on a 1440-wide frame (390-wide on phones), scaled with container units.
+ */
+import Logo from "./Logo.astro";
+import MoodSlider from "./MoodSlider.astro";
+import { NAV, HERO } from "../data/home";
+import { CORE_HAND_LEFT, CORE_HAND_RIGHT, CORE_ARROW } from "../data/art";
+import "../styles/hero.css";
+
+const pos = (x: number, y: number, mx: number, my: number, extra = "") => `--x:${x};--y:${y};--mx:${mx};--my:${my};${extra}`;
+const navX = { electric: [616, 709, 798, 917], core: [619, 724, 825, 935], calm: [587, 692, 793, 913] };
+---
+<div class="hero-wrap" data-hero>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="visually-hidden">{HERO.title}</h1>
+
+    <!-- ELECTRIC -->
+    <div class="mood-layer layer-electric" data-layer="electric">
+      <div class="stage">
+        <nav class="p hero-nav" data-hero-nav aria-label="Main" style={pos(116, 86, 20, 24)}>
+          <a href="/" class="hero-logo"><Logo label="Mood home" /></a>
+          {NAV.map((l, i) => <a class="nav-link" href={l.href} style={`--nx:${navX.electric[i] - 116}`}>{l.label}</a>)}
+          <button class="menu-btn" type="button">Menu</button>
+        </nav>
+
+        <div class="p art e-art" style={pos(0, 187, -175, 395, "--w:1450;--h:483;--ms:.55")} aria-hidden="true">
+          <div class="e-hand e-hand--blue"><div class="par"><div class="bob">
+            <span class="e-ext e-ext--blue"></span>
+            <img src="/moods/hand-blue.webp" width="732" height="483" alt="" fetchpriority="high" />
+          </div></div></div>
+          <div class="e-hand e-hand--lime"><div class="par"><div class="bob">
+            <span class="e-ext e-ext--lime"></span>
+            <img src="/moods/hand-lime.webp" width="696" height="483" alt="" />
+          </div></div></div>
+          <span class="e-glow"></span>
+        </div>
+
+        <p class="p e-title" data-hero-title aria-hidden="true" style={pos(116, 230, 20, 150)}>Set<br />the<br />mood</p>
+        <p class="p e-tagline" data-hero-fade style={pos(720, 449, 20, 668)}>{HERO.tagline}</p>
+        <a class="p e-btn" data-hero-fade href={HERO.primary.href} style={pos(116, 635, 20, 725)}>
+          {HERO.primary.label}
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M0.707153 13L1.41426 13.7071L13.4143 1.70711L12.7072 0.999999L12 0.292893L4.65512e-05 12.2929L0.707153 13ZM13.7072 0.999999C13.7072 0.447714 13.2594 0 12.7072 0L3.70715 0C3.15487 0 2.70715 0.447715 2.70715 0.999999C2.70715 1.55228 3.15487 2 3.70715 2L11.7072 2L11.7072 10C11.7072 10.5523 12.1549 11 12.7072 11C13.2594 11 13.7072 10.5523 13.7072 10L13.7072 0.999999Z" fill="currentColor"/></svg>
+        </a>
+        <a class="p e-link" data-hero-fade href={HERO.secondary.href} style={pos(268, 642, 185, 732)}>
+          {HERO.secondary.label}
+          <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" stroke-width="2" stroke="currentColor" fill="none"/><path d="M31 21H11M21 11V31" stroke-width="2" stroke-linecap="round" stroke="currentColor"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- CORE -->
+    <div class="mood-layer layer-core" data-layer="core">
+      <svg width="0" height="0" class="defs" aria-hidden="true">
+        <filter id="core-boil" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="1" />
+          <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <div class="stage">
+        <nav class="p hero-nav" data-hero-nav aria-label="Main" style={pos(116, 86, 20, 24)}>
+          <a href="/" class="hero-logo"><Logo label="Mood home" /></a>
+          {NAV.map((l, i) => <a class="nav-link" href={l.href} style={`--nx:${navX.core[i] - 116}`}>{l.label}</a>)}
+          <button class="menu-btn" type="button">Menu</button>
+        </nav>
+
+        <p class="p c-title" data-hero-title aria-hidden="true" style={pos(389, 209, 0, 150)}>{HERO.title}</p>
+
+        <div class="p art c-art" style={pos(-157, 254, -172, 300, "--w:1880;--h:394;--ms:.42")} aria-hidden="true">
+          <svg class="c-hand c-hand--left" viewBox="-144 0 772 272" style="--ax:0;--ay:122;--aw:772;--ah:272">
+            <g class="sway"><rect x="-2600" y="188.5" width="2462" height="47.5" /><path filter="url(#core-boil)" d={CORE_HAND_LEFT} /></g>
+          </svg>
+          <svg class="c-hand c-hand--right" viewBox="0 0 883 376" style="--ax:998;--ay:0;--aw:883;--ah:376">
+            <g class="sway"><rect x="880" y="-40" width="2400" height="350" /><path filter="url(#core-boil)" d={CORE_HAND_RIGHT} /></g>
+          </svg>
+          <!-- "mood creation" target, Figma group mood-creation-img; coordinates are Figma frame pixels -->
+          <svg class="c-cross" viewBox="580 270 275 330" style="--ax:737;--ay:16;--aw:275;--ah:330">
+            <line x1="716" y1="324" x2="716" y2="592" /><line x1="584" y1="457" x2="847" y2="457" />
+          </svg>
+          <span class="c-orb" style="--ax:804;--ay:133;--aw:138;--ah:141"></span>
+          <svg class="c-top" viewBox="580 270 275 330" style="--ax:737;--ay:16;--aw:275;--ah:330">
+            <g class="c-bracket"><path d="M624 419H644M644 498.5H624" /></g>
+            <g class="c-bracket"><path d="M788 419H808M808 498.5H788" /></g>
+            <g class="c-bracket"><path d="M652 408V387M787 387V408" /></g>
+            <g class="c-bracket"><path d="M652 524V503M787 503V524" /></g>
+            <path class="c-arrow" transform="translate(701 279)" d={CORE_ARROW} />
+            <path class="c-arrow" transform="translate(701 388)" d={CORE_ARROW} />
+          </svg>
+        </div>
+
+        <a class="p c-pill c-pill--line" data-hero-fade href={HERO.primary.href} style={pos(576, 641, 52, 520)}>{HERO.primary.label}</a>
+        <a class="p c-pill c-pill--fill" data-hero-fade href={HERO.secondary.href} style={pos(729, 641, 196, 520)}>{HERO.secondary.label}</a>
+        <p class="p c-tagline" data-hero-fade style={pos(520, 722, 30, 590)}>{HERO.tagline}</p>
+      </div>
+    </div>
+
+    <!-- CALM -->
+    <div class="mood-layer layer-calm" data-layer="calm">
+      <canvas class="k-mesh" aria-hidden="true"></canvas>
+      <div class="stage">
+        <nav class="p hero-nav" data-hero-nav aria-label="Main" style={pos(116, 86, 20, 24)}>
+          <a href="/" class="hero-logo"><Logo label="Mood home" /></a>
+          {NAV.map((l, i) => <a class="nav-link" href={l.href} style={`--nx:${navX.calm[i] - 116}`}>{l.label}</a>)}
+          <button class="menu-btn" type="button">Menu</button>
+        </nav>
+        <p class="p k-title" data-hero-title aria-hidden="true" style={pos(387, 362, 0, 250)}>Set the <em>mood.</em></p>
+        <p class="p k-tagline" data-hero-fade style={pos(463, 453, 35, 330)}>{HERO.tagline}</p>
+        <a class="p k-link" data-hero-fade href={HERO.primary.href} style={pos(561, 653, 62, 420)}>{HERO.primary.label}</a>
+        <a class="p k-link" data-hero-fade href={HERO.secondary.href} style={pos(724, 653, 200, 420)}>{HERO.secondary.label}</a>
+      </div>
+    </div>
+
+    <div class="stage stage--ui">
+      <MoodSlider class="p hero-slider" />
+    </div>
+  </section>
+</div>
+
+<script>
+  import { register, start, bindPointer } from "../motion/engine";
+  import { initMoodSlider } from "../motion/slider";
+  import { electricScene } from "../motion/scenes/electric";
+  import { coreScene } from "../motion/scenes/core";
+  import { calmScene } from "../motion/scenes/calm";
+
+  const wrap = document.querySelector<HTMLElement>("[data-hero]")!;
+  const layer = (m: string) => wrap.querySelector<HTMLElement>(`[data-layer="${m}"]`)!;
+  register("electric", electricScene(layer("electric")));
+  register("core", coreScene(layer("core")));
+  register("calm", calmScene(layer("calm"), "/moods/feather.jpg"));
+  start();
+  bindPointer();
+  initMoodSlider(wrap.querySelector<HTMLElement>(".mood-slider")!, wrap.querySelector<HTMLElement>(".hero")!);
+</script>
