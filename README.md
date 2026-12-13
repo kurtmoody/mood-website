@@ -109,3 +109,4 @@ npm run build      # static site in dist/
 - **Original artwork.** Export the hand photos and the feather at 2x from Figma for sharp retina screens.
 - **Mobile designs.** The Figma frames are desktop only (1440x900). Each mood needs mobile frames.
 - **Contrast.** Check every mood's text against its background (WCAG AA), especially Calm's text over the moving gradient.
+
