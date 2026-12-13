@@ -25,13 +25,14 @@ const jsonLd = [
   ] },
 ].filter((o) => o["@type"] !== "FAQPage" || d.faqs.length > 0);
 ---
-<Site title={d.metaTitle} description={d.metaDescription} current="services" class="pg" jsonLd={jsonLd}>
-  <PageHero title={d.heading} crumbs={[{ label: "Services", href: "/services/" }, { label: d.name }]} lead={d.lead}>
-    <div class="acts" data-reveal="fade"><a class="btn" href="/contact/">Start the project</a>{proof && <a class="link" href="#proof">See the work ↓</a>}</div>
+<Site title={d.metaTitle} description={d.metaDescription} current="services" class="pg svc-page svc-detail" jsonLd={jsonLd}>
+  <!-- h1 is the service name (Figma 04 Services, Dec 2026); the "agency in Malta" wording stays in the title tag. -->
+  <PageHero title={d.name} accent={d.name.includes("&") ? 2 : 1} crumbs={[{ label: "Services", href: "/services/" }, { label: d.name }]} lead={d.lead}>
+    <div class="acts" data-reveal="fade"><a class="btn" href="/contact/">Start the project</a></div>
   </PageHero>
 
   {d.included.length > 0 && (
-    <section class="sec wrap tight" aria-labelledby="h-inc">
+    <section class="sec wrap surf-panel" aria-labelledby="h-inc">
       <div class="grid">
         <SectionHead id="h-inc" title="What’s included" intro="Take the whole set, or only the parts you need." />
         <ul class="sc rows" data-stagger>{d.included.map((x) => <li data-stagger-item><span class="n">{x}</span></li>)}</ul>
@@ -40,8 +41,8 @@ const jsonLd = [
   )}
 
   {d.steps.length > 0 && (
-    <section class="sec wrap tight" aria-labelledby="h-how">
-      <div class="grid">
+    <section class="sec surf-how" aria-labelledby="h-how">
+      <div class="wrap grid">
         <SectionHead id="h-how" title="How it works" />
         <ol class="sc steps" data-stagger style={`--n:${d.steps.length}`}>
           {d.steps.map((x, i) => <li data-stagger-item><span class="num label">{String(i + 1).padStart(2, "0")}</span><h3>{x}</h3></li>)}
@@ -51,38 +52,37 @@ const jsonLd = [
   )}
 
   {proof && (
-    <section class="sec wrap tight proof" id="proof" aria-labelledby="h-proof">
+    <section class="sec wrap proof surf-panel" id="proof" aria-labelledby="h-proof">
       <div class="grid">
         {proof.data.cover && <figure class="media" data-reveal="clip"><Picture src={proof.data.cover.src} alt={proof.data.cover.alt} formats={["avif", "webp"]} widths={[640, 1024, 1440]} sizes="(max-width: 1440px) 92vw, 1260px" loading="lazy" decoding="async" /></figure>}
         <div class="txt" data-reveal="fade">
-          <span class="label">Case study · {proof.data.client}</span>
+          <span class="label">Case study | {proof.data.client}</span>
           <h3 id="h-proof" class="display"><Accent text={headline(proof)} /></h3>
           <p>{proof.data.summary}</p>
-          <a class="link" href={`/work/${proof.id}/`}>Read the case study ↗</a>
+          <a class="vp" href={`/work/${proof.id}/`}>View project <span aria-hidden="true">↗</span></a>
         </div>
-        {proof.data.quote && <blockquote data-reveal="fade">“{proof.data.quote.text}”<footer>{proof.data.quote.name}, {proof.data.quote.role}</footer></blockquote>}
       </div>
     </section>
   )}
 
   {d.faqs.length > 0 && (
-    <section class="sec wrap tight faq" aria-labelledby="h-faq">
-      <div class="grid">
-        <SectionHead id="h-faq" title="Questions" />
+    <section class="sec faq surf-faq" aria-labelledby="h-faq">
+      <div class="wrap grid">
+        <SectionHead id="h-faq" title="FAQs" />
         <div class="sc">
           {d.faqs.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
         </div>
+        <nav class="sc svc-pills" aria-label="Other services">
+          {others.map((o) => <a href={`/services/${o.id}/`}>{o.data.name}</a>)}
+        </nav>
       </div>
     </section>
   )}
 
-  <section class="sec wrap tight" aria-labelledby="h-others">
-    <div class="grid">
-      <SectionHead id="h-others" title="Other services" />
-      <ul class="sc others" data-stagger>
-        {others.map((o) => <li data-stagger-item><a href={`/services/${o.id}/`}><span class="n">{o.data.name}</span><p>{o.data.summary}</p></a></li>)}
-      </ul>
-    </div>
-  </section>
-  <Cta label="Start the project" />
+  {d.faqs.length === 0 && (
+    <nav class="sec wrap svc-pills solo" aria-label="Other services">
+      {others.map((o) => <a href={`/services/${o.id}/`}>{o.data.name}</a>)}
+    </nav>
+  )}
+  <Cta />
 </Site>

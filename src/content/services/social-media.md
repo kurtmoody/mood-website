@@ -1,5 +1,5 @@
 ---
-name: Social media & content
+name: Social content
 order: 2
 tag: Social
 heading: Social media management in Malta

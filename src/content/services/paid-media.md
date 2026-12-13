@@ -1,6 +1,6 @@
 ---
 name: Paid media
-order: 4
+order: 3
 tag: Paid media
 heading: Google Ads and Meta ads agency in Malta
 metaTitle: Google Ads & Meta Ads Agency in Malta | Mood
