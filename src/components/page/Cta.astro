@@ -1,11 +1,19 @@
 ---
+/**
+ * Closing call to action on inner pages (Figma 04 Services, Dec 2026):
+ * "Have something in mind?" with two circled-icon links, Start the project (+) and Let's talk (→).
+ * Let's talk opens an email, so the two links don't both go to the same contact form.
+ */
 import { site, emailHref } from "../../data/site";
 interface Props { label?: string; href?: string }
-const { label = "Start a project", href = "/contact/" } = Astro.props;
+const { label = "Start the project", href = "/contact/" } = Astro.props;
 ---
 <section class="sec cta" aria-labelledby="h-cta">
   <div class="wrap grid">
-    <h2 id="h-cta" class="display" data-reveal="words">Have something in mind? <span class="it">Let’s talk.</span></h2>
-    <div class="acts" data-reveal="fade"><a class="btn" href={href}>{label}</a><a class="link" href={emailHref}>{site.email}</a></div>
+    <h2 id="h-cta" class="display" data-reveal="words">Have something <span class="it">in mind?</span></h2>
+    <div class="acts" data-reveal="fade">
+      <a class="ico-link" href={href}>{label}<span class="ico" aria-hidden="true">+</span></a>
+      <a class="ico-link" href={emailHref} aria-label={`Let’s talk: email ${site.email}`}>Let’s talk<span class="ico" aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>

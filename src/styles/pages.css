@@ -566,3 +566,77 @@
 .pg .pj-yt img { aspect-ratio: 16/9; object-fit: cover; opacity: .85; border-radius: 0; }
 .pg .pj-yt-btn { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; padding: 16px 28px; border-radius: 999px; background: #fff; color: #000; font: 600 16px/1 var(--font-sans); }
 .pg .pj-yt iframe { aspect-ratio: 16/9; border: 0; }
+
+/* ---------- Services pages (Figma "04 Services", Dec 2026) ----------
+   Same layout in every mood; each section takes a surface colour per mood:
+   surf-panel = light reading sections, surf-how = "How it works" band, surf-faq = FAQs band. */
+.pg .surf-panel, .pg .surf-how, .pg .surf-faq { position: relative; }
+.pg .surf-how, .pg .surf-faq { background: var(--s-bg, transparent); color: var(--s-ink, inherit); }
+.pg .surf-how .sh, .pg .surf-faq .sh { margin-bottom: calc(48px * var(--air)); }
+
+/* Electric: blue hero, cream panels in blue type, periwinkle steps band, blue FAQs, lime CTA */
+:root[data-mood="electric"] .svc-page .surf-panel {
+  background: var(--cream); color: var(--blue); --head: var(--blue); --accent: var(--blue); --rule-c: var(--blue);
+  --muted: color-mix(in srgb, var(--blue) 80%, transparent);
+  max-width: none; padding-inline: max(var(--m), calc((100% - 1440px) / 2 + var(--m)));
+}
+:root[data-mood="electric"] .svc-page .surf-how { --s-bg: var(--periwinkle); --s-ink: var(--blue); --head: var(--blue); --accent: var(--blue); --rule-c: var(--blue); }
+:root[data-mood="electric"] .svc-page .surf-faq summary { color: var(--accent); }
+
+/* Core: coral hero (service page), coral steps band, black FAQs, coral CTA */
+:root[data-mood="core"] .svc-detail .top-bg { background: var(--coral); }
+:root[data-mood="core"] .svc-detail .p-hero .btn { --btn-bg: #000; --btn-ink: var(--cream); }
+:root[data-mood="core"] .svc-detail .crumbs a { color: #000; }
+:root[data-mood="core"] .svc-page .surf-how { --s-bg: var(--coral); --s-ink: #000; --accent-ink: #000; --rule-c: #000; }
+:root[data-mood="core"] .svc-page .surf-faq { --s-bg: #000; --s-ink: var(--cream); --head: var(--cream); --rule-c: var(--cream); }
+:root[data-mood="core"] .svc-page .surf-faq summary { color: var(--coral); }
+:root[data-mood="core"] .svc-page .cta { background: var(--coral); }
+
+/* Calm: soft mesh hero, greige list bands, warm orange steps band, mesh FAQs and CTA */
+:root[data-mood="calm"] .svc-page .rows li { padding-inline: 16px; margin-bottom: 6px; background: linear-gradient(90deg, #c9c6b2, #e8e4d6 70%, transparent); }
+/* black type on the orange: Figma's white is 2:1 contrast, too low to read */
+:root[data-mood="calm"] .svc-page .surf-how { --s-bg: #fbb860; --s-ink: #000; }
+:root[data-mood="calm"] .svc-page .surf-faq, :root[data-mood="calm"] .svc-page .cta { background: linear-gradient(to bottom, var(--bg), transparent 25%, transparent 75%, var(--bg)), var(--mesh); }
+
+/* "View project" on the case study */
+.pg .vp { display: inline-flex; gap: 8px; align-items: center; padding: 14px 18px; border: 1.5px solid currentColor; text-decoration: none; font: 600 13px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .06em; }
+:root[data-mood="core"] .pg .vp { color: #c42b2b; }
+:root[data-mood="calm"] .pg .vp { padding: 0 0 4px; border: 0; border-bottom: 1px solid currentColor; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; }
+.pg .proof .txt { grid-column: 1 / 8; }
+@media (max-width: 767px) { .pg .proof .txt { grid-column: 1 / -1; } }
+
+/* Other services as buttons under the FAQs */
+.pg .svc-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; margin-top: calc(56px * var(--air)); }
+.pg .svc-pills.solo { padding-top: 0; }
+.pg .svc-pills a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 22px; border-radius: 999px; background: #fff; color: #000; text-decoration: none; font: 500 14px/1 var(--font-sans); transition: transform .3s var(--ease-morph); }
+.pg .svc-pills a:hover { transform: translateY(-2px); }
+:root[data-mood="electric"] .pg .svc-pills a { background: transparent; border: 1.5px solid var(--accent); border-radius: 0; color: var(--accent); font: 600 15px/1 var(--font-condensed); text-transform: uppercase; letter-spacing: .04em; }
+
+/* CTA links with a circled icon (Start the project +, Let's talk →) */
+.pg .ico-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font: 500 16px/1 var(--font-sans); color: inherit; }
+.pg .ico-link .ico { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 18px; line-height: 1; transition: transform .3s var(--ease-morph); }
+.pg .ico-link:hover .ico { transform: rotate(90deg); }
+.pg .ico-link:last-child:hover .ico { transform: translateX(4px); }
+:root[data-mood="electric"] .pg .cta .ico-link { color: var(--blue); }
+.pg .cta .acts { gap: 32px; }
+
+/* Services overview: one card per service (Electric's layout, used in every mood) */
+.pg .svc-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--g); }
+.pg .svc-cards a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num n go" ". p go"; column-gap: 16px; row-gap: 10px; align-items: center;
+  padding: clamp(24px, 2.6vw, 36px) clamp(20px, 2.6vw, 40px); background: var(--c-bg); color: var(--c-ink); text-decoration: none; border-radius: var(--c-r, 0); transition: transform .35s var(--ease-morph), background-color .35s; }
+.pg .svc-cards a:hover { transform: translateY(-3px); }
+.pg .svc-cards .num { grid-area: num; align-self: start; font: 700 12px/1 var(--font-sans); letter-spacing: .06em; padding-top: .4em; }
+.pg .svc-cards .n { grid-area: n; font: 500 clamp(30px, 3.2vw, 48px)/1.05 var(--font-sans); letter-spacing: -.02em; }
+.pg .svc-cards p { grid-area: p; font-size: 15px; line-height: 1.5; max-width: 70ch; color: inherit; opacity: .85; }
+.pg .svc-cards .go { grid-area: go; display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 18px; }
+:root[data-mood="electric"] .pg .svc-cards a { --c-bg: var(--blue); --c-ink: var(--cream); }
+:root[data-mood="electric"] .pg .svc-cards .n { font: 700 clamp(30px, 3vw, 44px)/1 var(--font-condensed); text-transform: uppercase; color: var(--cream); }
+:root[data-mood="electric"] .pg .svc-cards .go { border-radius: 0; color: var(--lime); border-color: var(--lime); }
+:root[data-mood="electric"] .pg .svc-cards a:hover { --c-bg: #2342d9; }
+:root[data-mood="core"] .pg .svc-cards a { --c-ink: #000; --c-bg: color-mix(in srgb, #9a9993 calc(var(--i, 0) * 14% + 8%), #f2f0eb); }
+:root[data-mood="calm"] .pg .svc-cards a { --c-ink: #000; --c-bg: rgb(255 255 255 / .45); }
+:root[data-mood="calm"] .pg .svc-cards .n { font: italic 400 clamp(30px, 3vw, 44px)/1.15 var(--font-serif); letter-spacing: 0; }
+:root[data-mood="calm"] .pg .svc-cards .num { font-weight: 300; }
+@media (max-width: 767px) {
+  .pg .svc-cards a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "num go" "n go" "p p"; }
+}

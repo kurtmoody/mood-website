@@ -1,6 +1,6 @@
 ---
-name: Video production
-order: 3
+name: Video
+order: 5
 tag: Video
 heading: Video production in Malta
 metaTitle: Video Production in Malta | Mood
