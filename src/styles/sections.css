@@ -19,7 +19,7 @@
   display: inline-flex; align-items: center; gap: 14px;
   height: 55px; padding: 0 18px;
   border: 2px solid var(--accent); color: var(--accent);
-  font: 700 12px/1 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none;
+  font: 600 12px/1 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none;
   transition: background-color 0.3s, color 0.3s;
 }
 .btn-outline svg { width: 13px; height: 13px; transition: transform 0.35s var(--ease-morph); }
@@ -117,7 +117,7 @@ figure { margin: 0; }
 
 /* ---------- clients ---------- */
 .clients { background: var(--band); color: var(--band-ink); padding: calc(var(--u) * 106) 0 calc(var(--u) * 110); }
-.clients-title { margin: 0 auto calc(var(--u) * 59); text-align: center; font: 700 max(22px, calc(var(--u) * 34)) / 1.1 var(--font-sans); letter-spacing: -0.01em; padding-inline: 20px; }
+.clients-title { margin: 0 auto calc(var(--u) * 59); text-align: center; font: 600 max(22px, calc(var(--u) * 34)) / 1.1 var(--font-sans); letter-spacing: -0.01em; padding-inline: 20px; }
 .logo-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 40.5); margin: 0 auto; padding: 0; list-style: none; width: calc(var(--u) * 1164); }
 .logo-grid li { width: calc(var(--u) * 200.5); height: calc(var(--u) * 150.5); display: grid; place-items: center; }
 .logo-grid img { width: calc(var(--w) * var(--u)); height: auto; max-width: 100%; }

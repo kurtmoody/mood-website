@@ -96,7 +96,7 @@ npm run build      # static site in dist/
 - Astro 7 (static output) + TypeScript
 - GSAP as the single animation library (Lenis for smooth scroll when the long page arrives)
 - WebGL only where a mood needs it (Calm's gradient)
-- Fonts through Astro's font API (stand-ins: Inter Tight, Roboto Condensed, Baskervville) until the licensed files are supplied
+- Fonts: Suisse Intl is licensed and self-hosted (src/styles/fonts.css, files in src/assets/fonts, keep this repo private). Roboto Condensed and Baskervville stand in for Akzidenz-Grotesk Pro Condensed and Baskerville through Astro's font API until those licences are supplied
 - Hosting: Cloudflare
 
 ## Prototypes

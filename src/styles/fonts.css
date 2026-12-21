@@ -1,0 +1,69 @@
+/*
+ * Suisse Int'l (Swiss Typefaces), licensed web fonts, self-hosted.
+ *
+ * Licence rules that shape this file (Swiss Typefaces EULA, B.4 and C.1):
+ * - self-host and embed with @font-face only (no Google Fonts, no third-party font host);
+ * - never convert, modify or rename the font files, so metric fixes live here in CSS, not in the files;
+ * - the files must not be redistributed, so this repository must stay private.
+ *
+ * Weights on hand: Light 300, Regular 400, Medium 500, SemiBold 600. There is no Bold, so every
+ * 700 in the sans stack is written as 600; SemiBold also answers 700 (bold, <strong>) so the
+ * browser never fakes a synthetic bold.
+ *
+ * woff2 only: every browser that runs this site (View Transitions, container queries) reads woff2,
+ * so the woff copies would never be downloaded.
+ */
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("../assets/fonts/SuisseIntl-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  /* The Light file is an older release (v2.100) with taller vertical metrics than the other
+     three (v2.500). These overrides give it the same metrics, so baselines and line boxes
+     don't shift between weights. Remove them once Light v2.500 is supplied. */
+  ascent-override: 93.5%;
+  descent-override: 19.5%;
+  line-gap-override: 2.8%;
+}
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("../assets/fonts/SuisseIntl-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("../assets/fonts/SuisseIntl-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("../assets/fonts/SuisseIntl-SemiBold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric-matched fallback shown while Suisse loads (font-display: swap), so the swap barely
+   moves the layout. Sized from Suisse Regular against Arial: average lowercase-text width
+   0.4623 vs 0.4470 em, ascent 0.935, descent 0.195, line gap 0.028. */
+@font-face {
+  font-family: "Suisse Intl Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 103.4%;
+  ascent-override: 90.4%;
+  descent-override: 18.9%;
+  line-gap-override: 2.7%;
+}
+
+:root {
+  --font-sans: "Suisse Intl", "Suisse Intl Fallback", system-ui, sans-serif;
+}
