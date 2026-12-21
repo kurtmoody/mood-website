@@ -22,7 +22,7 @@
 .hd-nav a:nth-child(2) { left: calc(var(--u) * 724); }
 .hd-nav a:nth-child(3) { left: calc(var(--u) * 825); }
 .hd-nav a:nth-child(4) { left: calc(var(--u) * 935); }
-.hd-nav a, .hd-menu { font: 700 max(11px, calc(var(--u) * 12)) / 1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.hd-nav a, .hd-menu { font: 600 max(11px, calc(var(--u) * 12)) / 1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
 :root[data-mood="electric"] .hd-nav a, :root[data-mood="electric"] .hd-menu { font: 700 max(14px, calc(var(--u) * 16)) / 1 var(--font-condensed); letter-spacing: 0.05em; translate: 0 calc(var(--u) * -2); }
 :root[data-mood="calm"] .hd-nav a, :root[data-mood="calm"] .hd-menu { font-weight: 400; letter-spacing: 0.22em; }
 .hd-nav a:hover, .hd-nav a[aria-current="page"] { border-bottom-color: currentColor; }
@@ -34,7 +34,7 @@
 .menu { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
 .menu::backdrop { background: transparent; }
 .menu-in { display: grid; align-content: start; gap: 48px; min-height: 100%; padding: 22px 20px 40px; }
-.menu-close { justify-self: end; padding: 10px 0 10px 12px; border: 0; background: none; color: inherit; cursor: pointer; font: 700 13px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.menu-close { justify-self: end; padding: 10px 0 10px 12px; border: 0; background: none; color: inherit; cursor: pointer; font: 600 13px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
 .menu ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .menu a { display: block; padding: 6px 0; text-decoration: none; font: var(--d-w) 44px/1.05 var(--d-font); text-transform: var(--d-case); color: var(--accent); }
 :root[data-mood="calm"] .menu a { font: italic 400 42px/1.15 var(--font-serif); color: var(--ink); }

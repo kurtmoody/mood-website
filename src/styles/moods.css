@@ -78,7 +78,7 @@
   --tint: transparent;
   --d-font: var(--font-sans); --d-w: 500; --d-case: none; --d-lh: 1.02; --d-ls: -0.03em; --d-scale: 0.75;
   --h-font: var(--font-sans); --h-w: 500; --h-style: normal; --h-case: none; --h-lh: 1; --h-scale: 0.8;
-  --lab-font: var(--font-sans); --lab-w: 700; --lab-size: 12px; --lab-ls: 0.08em;
+  --lab-font: var(--font-sans); --lab-w: 600; --lab-size: 12px; --lab-ls: 0.08em;
   --list-font: var(--font-sans); --list-style: normal; --list-size: 12px;
   --foot-bg: #000000; --foot-ink: var(--cream); --foot-lab: var(--cream);
 }

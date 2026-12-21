@@ -8,6 +8,9 @@
 import { Font } from "astro:assets";
 import { HEAD_SCRIPT } from "../motion/engine";
 import { site, phoneE164 } from "../data/site";
+import suisseRegular from "../assets/fonts/SuisseIntl-Regular.woff2?url";
+import suisseMedium from "../assets/fonts/SuisseIntl-Medium.woff2?url";
+import "../styles/fonts.css";
 import "../styles/moods.css";
 import "../styles/global.css";
 
@@ -52,7 +55,9 @@ const graph = [org, ...jsonLd.map((o) => ({ "@context": "https://schema.org", ..
     <!-- og:image (1200x630) is added once the share image is designed -->
     <!-- apply the saved mood before first paint: no flash -->
     <script is:inline set:html={HEAD_SCRIPT} />
-    <Font cssVariable="--font-sans" preload />
+    <!-- Suisse Intl: preload the two weights the default (Core) mood shows first: body 400, headings 500 -->
+    <link rel="preload" href={suisseRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={suisseMedium} as="font" type="font/woff2" crossorigin />
     <Font cssVariable="--font-condensed" />
     <Font cssVariable="--font-serif" />
     {graph.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}

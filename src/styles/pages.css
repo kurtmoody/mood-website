@@ -153,7 +153,7 @@
 
 .pg .rows li:last-child{border-bottom:var(--rule) solid var(--rule-c)}
 
-.pg .rows li::before{content:counter(r,decimal-leading-zero);font:700 12px/1 var(--font-sans);letter-spacing:.06em}
+.pg .rows li::before{content:counter(r,decimal-leading-zero);font:600 12px/1 var(--font-sans);letter-spacing:.06em}
 
 .pg .rows .n{font-size:clamp(20px,1.8vw,26px);line-height:1.25;font-weight:400}
 
@@ -625,7 +625,7 @@
 .pg .svc-cards a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num n go" ". p go"; column-gap: 16px; row-gap: 10px; align-items: center;
   padding: clamp(24px, 2.6vw, 36px) clamp(20px, 2.6vw, 40px); background: var(--c-bg); color: var(--c-ink); text-decoration: none; border-radius: var(--c-r, 0); transition: transform .35s var(--ease-morph), background-color .35s; }
 .pg .svc-cards a:hover { transform: translateY(-3px); }
-.pg .svc-cards .num { grid-area: num; align-self: start; font: 700 12px/1 var(--font-sans); letter-spacing: .06em; padding-top: .4em; }
+.pg .svc-cards .num { grid-area: num; align-self: start; font: 600 12px/1 var(--font-sans); letter-spacing: .06em; padding-top: .4em; }
 .pg .svc-cards .n { grid-area: n; font: 500 clamp(30px, 3.2vw, 48px)/1.05 var(--font-sans); letter-spacing: -.02em; }
 .pg .svc-cards p { grid-area: p; font-size: 15px; line-height: 1.5; max-width: 70ch; color: inherit; opacity: .85; }
 .pg .svc-cards .go { grid-area: go; display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 18px; }
